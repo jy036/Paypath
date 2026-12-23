@@ -1,2268 +1,574 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitKawan — Shared Cost Splitter</title>
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #0f766e;
-      --accent-hover: #0d5f59;
-      --accent-soft: #f0fdfa;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
-    }
-
-    /* Header */
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--accent);
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .header-actions-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .header-feedback {
-      margin-top: 4px;
-      text-align: right;
-    }
-
-    @media (max-width: 620px) {
-      .header-actions-wrap {
-        align-items: flex-start;
-      }
-
-      .header-feedback {
-        text-align: left;
-      }
-    }
-
-    /* Cards / Sections */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .step-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid #99f6e4;
-    }
-
-    .subtle-meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Buttons */
-    button {
-      font: inherit;
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #f9fafb;
-      border-color: #d1d5db;
-    }
-
-    .btn-danger-outline {
-      background: #ffffff;
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-
-    .btn-danger-outline:hover:not(:disabled) {
-      background: #fef2f2;
-      border-color: #fca5a5;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.82rem;
-    }
-
-    .btn-link {
-      background: transparent;
-      color: var(--accent);
-      padding: 2px 6px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .btn-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Form Controls */
-    input[type="text"],
-    input[type="number"],
-    select {
-      width: 100%;
-      font: inherit;
-      font-size: 0.95rem;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #ffffff;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 5px;
-    }
-
-    .inline-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    .inline-form input {
-      flex: 1;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 620px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Member Chips */
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-soft);
-      color: #134e4a;
-      border: 1px solid #99f6e4;
-      border-radius: 999px;
-      padding: 5px 10px 5px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .chip-remove {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: #0f766e;
-      font-size: 1rem;
-      line-height: 1;
-    }
-
-    .chip-remove:hover {
-      background: rgba(15, 118, 110, 0.15);
-      color: var(--danger);
-    }
-
-    /* Split Mode Selector & Inputs */
-    .split-mode-bar {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 4px;
-      background: #f3f4f6;
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-
-    .split-mode-option {
-      display: inline-flex;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .split-mode-option input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .split-mode-option span {
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .split-mode-option input:checked + span {
-      background: #ffffff;
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
-    }
-
-    .split-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
-    .split-hint {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .split-hint.error {
-      color: var(--danger);
-      font-weight: 600;
-    }
-
-    .split-hint.success {
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .checkbox-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .split-inputs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .split-member-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #ffffff;
-      font-size: 0.88rem;
-    }
-
-    .split-member-row .member-label {
-      font-weight: 600;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .split-member-row .input-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .split-member-row .input-prefix {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .split-member-row input[type="number"] {
-      width: 78px;
-      padding: 5px 8px;
-      font-size: 0.88rem;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .split-member-row input.share-input {
-      width: 64px;
-    }
-
-    .split-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      vertical-align: middle;
-      background: #f3f4f6;
-      color: #4b5563;
-      border: 1px solid #e5e7eb;
-    }
-
-    .split-tag.mode-shares {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
-
-    .split-tag.mode-exact {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fde68a;
-    }
-
-    .checkbox-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      user-select: none;
-      background: #ffffff;
-      transition: background 0.12s ease, border-color 0.12s ease;
-    }
-
-    .checkbox-pill:has(input:checked) {
-      background: var(--accent-soft);
-      border-color: #5eead4;
-      color: #134e4a;
-      font-weight: 600;
-    }
-
-    .checkbox-pill input {
-      accent-color: var(--accent);
-      margin: 0;
-      cursor: pointer;
-    }
-
-    /* Inline feedback / error */
-    .feedback {
-      font-size: 0.85rem;
-      margin-top: 8px;
-      min-height: 1.2em;
-    }
-
-    .feedback.error {
-      color: var(--danger);
-    }
-
-    .feedback.success {
-      color: var(--green);
-    }
-
-    /* Expenses List */
-    .expense-list {
-      margin-top: 18px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-    }
-
-    .expense-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid #f3f4f6;
-    }
-
-    .expense-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .expense-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .expense-title {
-      font-weight: 600;
-      font-size: 0.95rem;
-      word-break: break-word;
-    }
-
-    .expense-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .expense-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .amount {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .btn-delete {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      font-size: 0.8rem;
-      border-radius: 6px;
-    }
-
-    .btn-delete:hover {
-      color: var(--danger);
-      border-color: #fca5a5;
-      background: #fef2f2;
-    }
-
-    /* Balances Table */
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid #f3f4f6;
-    }
-
-    th {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    th.num,
-    td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .badge-receive {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    .badge-pay {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .badge-settled {
-      background: #f3f4f6;
-      color: var(--muted);
-    }
-
-    /* Settle Up */
-    .settle-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .debt-summary-banner {
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      border: 1px solid #99f6e4;
-      color: #134e4a;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .transfer-list {
-      list-style: none;
-      padding: 0;
-      margin: 14px 0 0;
-    }
-
-    .transfer-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 14px;
-      margin-bottom: 8px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fafafa;
-      font-size: 0.95rem;
-    }
-
-    .transfer-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .transfer-text strong {
-      color: var(--text);
-    }
-
-    .transfer-amount {
-      font-weight: 800;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .empty-state {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin: 8px 0 0;
-    }
-
-    .print-only-date {
-      display: none;
-    }
-
-    /* Clean Print Styles */
-    @media print {
-      body {
-        background: #ffffff;
-        color: #000000;
-      }
-
-      .container {
-        max-width: 100%;
-        padding: 0;
-      }
-
-      .no-print,
-      .header-actions,
-      .inline-form,
-      #expense-form,
-      .chip-remove,
-      .btn-delete,
-      .settle-controls,
-      .feedback {
-        display: none !important;
-      }
-
-      .print-only-date {
-        display: block;
-        font-size: 0.85rem;
-        color: #4b5563;
-        margin-top: 4px;
-      }
-
-      .card {
-        box-shadow: none;
-        border: 1px solid #d1d5db;
-        break-inside: avoid;
-        margin-bottom: 14px;
-        padding: 14px;
-      }
-
-      .expense-list {
-        border-top: none;
-        margin-top: 0;
-        padding-top: 0;
-      }
-
-      .transfer-item {
-        background: #ffffff;
-        border: 1px solid #d1d5db;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayPath – Malaysian Graduate Financial Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2333;--mute:#667085;--line:#e4e7ee;--brand:#4f46e5;--brand2:#7c3aed;
+--green:#16a34a;--amber:#d97706;--red:#dc2626;--gbg:#dcfce7;--abg:#fef3c7;--rbg:#fee2e2;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(20,30,60,.06)}
+.bar{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.logo{font-weight:800;font-size:1.3rem;color:var(--brand);margin-right:auto}
+.logo span{color:var(--brand2)}
+nav{display:flex;gap:6px;overflow-x:auto;width:100%;order:3;padding-bottom:2px;scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:.82rem;font-weight:600;padding:6px 11px;border-radius:99px;background:#f1f3f9}
+nav a:hover{background:#e5e8f6;color:var(--brand)}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:.82rem;text-decoration:none;display:inline-block}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.btn-ghost{background:#eef0f7;color:var(--ink)}
+@media(min-width:900px){nav{width:auto;order:0}.bar{flex-wrap:nowrap}.logo{margin-right:0}.spacer{flex:1}}
+.hero{max-width:1100px;margin:0 auto;padding:26px 14px 6px}
+.hero h1{margin:0 0 6px;font-size:clamp(1.3rem,4.5vw,2rem);line-height:1.2}
+.hero p{margin:0;color:var(--mute)}
+main{max-width:1100px;margin:0 auto;padding:10px 14px 30px}
+section{scroll-margin-top:120px;margin-top:22px}
+section>h2{font-size:1.25rem;margin:0 0 10px}
+section>h2 small{font-weight:500;color:var(--mute);font-size:.8rem;display:block}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:800px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 3px rgba(20,30,60,.04)}
+.card h3{margin:0 0 10px;font-size:1rem}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.inp{display:flex;align-items:center;border:1px solid #cfd4e2;border-radius:10px;background:#fff;overflow:hidden}
+.inp span{padding:0 10px;color:var(--mute);font-weight:700;font-size:.85rem;background:#f4f6fb;align-self:stretch;display:flex;align-items:center}
+.inp input{border:0;outline:0;padding:10px;font:inherit;width:100%;min-width:0}
+.inp:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.row:last-child{border-bottom:0}
+.row b{white-space:nowrap}
+.big{background:linear-gradient(135deg,#eef2ff,#f5f0ff);border-radius:12px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big div:first-child{font-weight:700}
+.big .v{font-size:1.5rem;font-weight:800;color:var(--brand)}
+.note{font-size:.78rem;color:var(--mute);margin:8px 0 0}
+.chartbox{position:relative;height:260px}
+.banner{background:var(--rbg);color:#991b1b;border:1px solid #fca5a5;border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:12px;display:none}
+.banner.show{display:block}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#f7f8fc;border-radius:12px;padding:10px}
+.kpi small{color:var(--mute);display:block;font-size:.74rem}
+.kpi b{font-size:1.05rem}
+table.cmp{width:100%;border-collapse:collapse;font-size:.88rem}
+table.cmp th,table.cmp td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp th{font-size:.75rem;color:var(--mute)}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-weight:700;font-size:.82rem;white-space:nowrap}
+.g{background:var(--gbg);color:#166534}.a{background:var(--abg);color:#92400e}.r{background:var(--rbg);color:#991b1b}
+.ev{border:2px solid var(--line);transition:.2s}
+.ev.on{border-color:var(--brand);background:#fbfaff}
+.evhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.evhead h3{margin:0}
+.sw{position:relative;width:48px;height:27px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;background:#c5cadb;border-radius:99px;transition:.2s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--brand)}
+.sw input:checked+i:after{transform:translateX(21px)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#eef0f7;color:var(--ink);border-radius:99px;padding:6px 11px;font-size:.78rem}.chip.active{background:var(--brand);color:#fff}
+.sel{width:100%;padding:10px;border:1px solid #cfd4e2;border-radius:10px;font:inherit;background:#fff}
+.bar-bg{height:10px;background:#e8ebf5;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar-fg{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .25s}
+.chk{display:flex;gap:8px;align-items:center;margin-top:0}
+.verdict{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:600;font-size:.9rem}
+.premium{opacity:.55;filter:grayscale(1);border-style:dashed;text-align:center;padding:26px 16px}
+.cta{display:flex;justify-content:center;margin-top:18px}
+footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);font-size:.8rem;text-align:center}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>SplitKawan</h1>
-        <p>Simple shared cost splitter for roommates &amp; group trips (RM)</p>
-        <div class="print-only-date" id="print-date"></div>
-      </div>
-      <div class="header-actions-wrap no-print">
-        <div class="header-actions">
-          <button type="button" class="btn-primary" id="share-link-btn">Share Group Link</button>
-          <button type="button" class="btn-secondary" id="load-example-btn">Load Example</button>
-          <button type="button" class="btn-danger-outline" id="reset-all-btn">Reset All</button>
-        </div>
-        <div class="feedback header-feedback" id="share-feedback" role="status" aria-live="polite"></div>
-      </div>
-    </header>
-
-    <!-- 1. Members -->
-    <section class="card" aria-labelledby="members-heading">
-      <div class="card-header">
-        <h2 id="members-heading"><span class="step-badge">1</span> Members</h2>
-        <span class="subtle-meta" id="member-count">0 members</span>
-      </div>
-      <form class="inline-form" id="member-form" autocomplete="off">
-        <input
-          type="text"
-          id="member-name-input"
-          placeholder="Enter member name (e.g. Ali, Mei Ling)"
-          maxlength="40"
-          aria-label="Member name"
-        />
-        <button type="submit" class="btn-primary">Add</button>
-      </form>
-      <div class="feedback" id="member-feedback" role="status" aria-live="polite"></div>
-      <div class="chips" id="member-chips"></div>
-      <p class="empty-state" id="member-empty">Add your housemates or trip friends to get started.</p>
-    </section>
-
-    <!-- 2. Add Expense -->
-    <section class="card" aria-labelledby="expenses-heading">
-      <div class="card-header">
-        <h2 id="expenses-heading"><span class="step-badge">2</span> Add Expense</h2>
-        <span class="subtle-meta" id="total-spend">Total: RM 0.00</span>
-      </div>
-
-      <form id="expense-form" autocomplete="off">
-        <div class="form-grid">
-          <div>
-            <label class="field-label" for="expense-desc">Description</label>
-            <input
-              type="text"
-              id="expense-desc"
-              placeholder="e.g. TNB electricity, Mamak supper"
-              maxlength="80"
-            />
-          </div>
-          <div>
-            <label class="field-label" for="expense-amount">Amount (RM)</label>
-            <input
-              type="number"
-              id="expense-amount"
-              placeholder="0.00"
-              step="0.01"
-              min="0.01"
-              inputmode="decimal"
-            />
-          </div>
-          <div>
-            <label class="field-label" for="expense-paid-by">Paid by</label>
-            <select id="expense-paid-by"></select>
-          </div>
-        </div>
-
-        <label class="field-label">Split mode</label>
-        <div class="split-mode-bar" role="radiogroup" aria-label="Split mode">
-          <label class="split-mode-option">
-            <input type="radio" name="splitMode" value="equal" checked />
-            <span>Equal</span>
-          </label>
-          <label class="split-mode-option">
-            <input type="radio" name="splitMode" value="shares" />
-            <span>By shares</span>
-          </label>
-          <label class="split-mode-option">
-            <input type="radio" name="splitMode" value="exact" />
-            <span>Exact amounts</span>
-          </label>
-        </div>
-
-        <div class="split-header">
-          <label class="field-label" id="split-section-label" style="margin-bottom: 0;">Split between</label>
-          <div id="equal-quick-actions">
-            <button type="button" class="btn-link" id="select-all-btn">Select all</button>
-            <button type="button" class="btn-link" id="select-none-btn">Clear</button>
-          </div>
-          <span class="split-hint" id="split-mode-hint" style="display: none;"></span>
-        </div>
-        <div class="checkbox-grid" id="split-checkboxes"></div>
-        <div class="split-inputs-grid" id="split-custom-inputs" style="display: none;"></div>
-
-        <button type="submit" class="btn-primary" id="add-expense-btn">Add Expense</button>
-        <div class="feedback" id="expense-feedback" role="status" aria-live="polite"></div>
-      </form>
-
-      <div class="expense-list" id="expense-list-wrap">
-        <div id="expense-list"></div>
-        <p class="empty-state" id="expense-empty">No expenses recorded yet.</p>
-      </div>
-    </section>
-
-    <!-- 3. Balances -->
-    <section class="card" aria-labelledby="balances-heading">
-      <div class="card-header">
-        <h2 id="balances-heading"><span class="step-badge">3</span> Balances</h2>
-        <span class="subtle-meta">Green = receive · Red = pay</span>
-      </div>
-      <div class="table-wrap" id="balances-table-wrap" style="display: none;">
-        <table>
-          <thead>
-            <tr>
-              <th>Member</th>
-              <th class="num">Total Paid</th>
-              <th class="num">Total Share</th>
-              <th class="num">Net Balance</th>
-            </tr>
-          </thead>
-          <tbody id="balances-body"></tbody>
-        </table>
-      </div>
-      <p class="empty-state" id="balances-empty">Add members and expenses to see everyone's balance.</p>
-    </section>
-
-    <!-- 4. Settle Up -->
-    <section class="card" aria-labelledby="settle-heading">
-      <div class="card-header">
-        <h2 id="settle-heading"><span class="step-badge">4</span> Settle Up</h2>
-      </div>
-      <div class="settle-controls no-print">
-        <button type="button" class="btn-primary" id="settle-up-btn">Settle Up</button>
-        <button type="button" class="btn-secondary" id="copy-whatsapp-btn" disabled>Copy for WhatsApp</button>
-        <button type="button" class="btn-secondary" id="print-btn">Print Summary</button>
-      </div>
-      <div class="feedback" id="settle-feedback" role="status" aria-live="polite"></div>
-      <div id="settle-output">
-        <p class="empty-state">Click "Settle Up" to calculate the fewest transfers needed.</p>
-      </div>
-    </section>
+<header class="top">
+  <div class="bar">
+    <div class="logo">Pay<span>Path</span></div>
+    <nav>
+      <a href="#m1">1 · Salary</a><a href="#m2">2 · Cash Flow</a><a href="#m3">3. Savings &amp; Goal</a><a href="#m4">4 · Stress Test</a>
+    </nav>
+    <button class="btn-primary" id="btnSample">Load Sample: Fresh Grad (RM3,500)</button>
+    <button class="btn-ghost" id="btnReset">Reset</button>
   </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-  <script>
-    (function () {
-      "use strict";
-
-      const STORAGE_KEY = "splitkawan_data_v1";
-
-      // Application state: all money amounts are stored in integer sen (1 RM = 100 sen)
-      // to guarantee exact arithmetic with zero floating-point rounding errors.
-      let state = {
-        members: [],  // Array of unique member name strings
-        expenses: []  // Array of { id, description, amountSen, paidBy, splitBetween: string[] }
-      };
-
-      // Holds the latest computed settle-up result (cleared when members/expenses change)
-      let lastSettlement = null;
-
-      // Active split mode in the Add Expense form: "equal" | "shares" | "exact"
-      let currentSplitMode = "equal";
-
-      // DOM elements
-      const memberForm = document.getElementById("member-form");
-      const memberNameInput = document.getElementById("member-name-input");
-      const memberFeedback = document.getElementById("member-feedback");
-      const memberChips = document.getElementById("member-chips");
-      const memberEmpty = document.getElementById("member-empty");
-      const memberCount = document.getElementById("member-count");
-
-      const expenseForm = document.getElementById("expense-form");
-      const expenseDescInput = document.getElementById("expense-desc");
-      const expenseAmountInput = document.getElementById("expense-amount");
-      const expensePaidBySelect = document.getElementById("expense-paid-by");
-      const splitModeRadios = document.querySelectorAll('input[name="splitMode"]');
-      const splitSectionLabel = document.getElementById("split-section-label");
-      const equalQuickActions = document.getElementById("equal-quick-actions");
-      const splitModeHint = document.getElementById("split-mode-hint");
-      const splitCheckboxes = document.getElementById("split-checkboxes");
-      const splitCustomInputs = document.getElementById("split-custom-inputs");
-      const selectAllBtn = document.getElementById("select-all-btn");
-      const selectNoneBtn = document.getElementById("select-none-btn");
-      const addExpenseBtn = document.getElementById("add-expense-btn");
-      const expenseFeedback = document.getElementById("expense-feedback");
-      const expenseList = document.getElementById("expense-list");
-      const expenseEmpty = document.getElementById("expense-empty");
-      const totalSpendEl = document.getElementById("total-spend");
-
-      const balancesTableWrap = document.getElementById("balances-table-wrap");
-      const balancesBody = document.getElementById("balances-body");
-      const balancesEmpty = document.getElementById("balances-empty");
-
-      const settleUpBtn = document.getElementById("settle-up-btn");
-      const copyWhatsappBtn = document.getElementById("copy-whatsapp-btn");
-      const printBtn = document.getElementById("print-btn");
-      const settleFeedback = document.getElementById("settle-feedback");
-      const settleOutput = document.getElementById("settle-output");
-
-      const shareLinkBtn = document.getElementById("share-link-btn");
-      const shareFeedback = document.getElementById("share-feedback");
-      const loadExampleBtn = document.getElementById("load-example-btn");
-      const resetAllBtn = document.getElementById("reset-all-btn");
-      const printDateEl = document.getElementById("print-date");
-
-      /* =========================================================================
-       * Money & Exact Integer Sen Helpers
-       * ========================================================================= */
-
-      /**
-       * Converts a user-entered RM string (e.g. "45.20") into integer sen (4520).
-       * Returns null if invalid or <= 0.
-       */
-      function parseRmToSen(rawValue) {
-        const trimmed = String(rawValue || "").trim();
-        if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
-          return null;
-        }
-        const parts = trimmed.split(".");
-        const ringgit = parseInt(parts[0], 10);
-        const senPart = parts[1] ? parseInt(parts[1].padEnd(2, "0"), 10) : 0;
-        const totalSen = ringgit * 100 + senPart;
-        return totalSen > 0 ? totalSen : null;
-      }
-
-      /**
-       * Converts a non-negative RM string (allowing empty / "0" / "0.00") into integer sen.
-       * Returns null if invalid or negative.
-       */
-      function parseNonNegativeRmToSen(rawValue) {
-        const trimmed = String(rawValue ?? "").trim();
-        if (trimmed === "") return 0;
-        if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
-          return null;
-        }
-        const parts = trimmed.split(".");
-        const ringgit = parseInt(parts[0], 10);
-        const senPart = parts[1] ? parseInt(parts[1].padEnd(2, "0"), 10) : 0;
-        return ringgit * 100 + senPart;
-      }
-
-      /**
-       * Formats an integer sen amount as "RM X.XX" (using absolute value when absOnly is true).
-       */
-      function formatRM(sen, absOnly = false) {
-        const value = absOnly ? Math.abs(sen) : sen;
-        const sign = value < 0 ? "-" : "";
-        const abs = Math.abs(value);
-        const ringgit = Math.floor(abs / 100);
-        const cents = String(abs % 100).padStart(2, "0");
-        return `${sign}RM ${ringgit.toLocaleString("en-MY")}.${cents}`;
-      }
-
-      /**
-       * Splits an integer sen amount equally among `participants`.
-       * Any leftover remainder sen (amountSen % count) is distributed +1 sen
-       * to the first `remainder` participants so the shares always sum to amountSen.
-       */
-      function splitSenEqually(amountSen, participants) {
-        const count = participants.length;
-        const baseShare = Math.floor(amountSen / count);
-        const remainder = amountSen % count;
-        const shares = {};
-
-        for (let i = 0; i < count; i++) {
-          const member = participants[i];
-          shares[member] = baseShare + (i < remainder ? 1 : 0);
-        }
-        return shares;
-      }
-
-      /**
-       * Splits an integer sen amount proportionally by integer shares.
-       * Each member with shares > 0 gets Math.floor((totalSen * memberShares) / totalShares).
-       * Any remaining sen (totalSen - sumOfFloors) is distributed 1 sen at a time
-       * to the first members with shares > 0 so the total matches 100%.
-       */
-      function splitSenByShares(totalSen, participants, shareWeights) {
-        const active = participants.filter((m) => Number.isInteger(shareWeights[m]) && shareWeights[m] > 0);
-        const totalShares = active.reduce((sum, m) => sum + shareWeights[m], 0);
-        if (totalShares <= 0) return {};
-
-        const result = {};
-        let sumOfFloors = 0;
-
-        for (const member of active) {
-          const floorSen = Math.floor((totalSen * shareWeights[member]) / totalShares);
-          result[member] = floorSen;
-          sumOfFloors += floorSen;
-        }
-
-        const remainingSen = totalSen - sumOfFloors;
-        for (let i = 0; i < remainingSen; i++) {
-          const member = active[i % active.length];
-          result[member] += 1;
-        }
-
-        return result;
-      }
-
-      /**
-       * Computes each participating member's exact integer sen share for an expense,
-       * supporting "equal", "shares", and "exact" split modes.
-       */
-      function getExpenseSharesSen(exp, validMembersMap) {
-        const mode = exp.splitMode || "equal";
-        const validParticipants = exp.splitBetween.filter((m) => Boolean(validMembersMap[m]));
-        if (validParticipants.length === 0) return {};
-
-        if (mode === "shares" && exp.splitShares) {
-          return splitSenByShares(exp.amountSen, validParticipants, exp.splitShares);
-        }
-
-        if (mode === "exact" && exp.splitExactSen) {
-          const shares = {};
-          for (const member of validParticipants) {
-            const val = exp.splitExactSen[member];
-            if (Number.isInteger(val) && val > 0) {
-              shares[member] = val;
-            }
-          }
-          return shares;
-        }
-
-        return splitSenEqually(exp.amountSen, validParticipants);
-      }
-
-      /* =========================================================================
-       * Balance & Debt Calculations (All in Integer Sen)
-       * ========================================================================= */
-
-      /**
-       * Computes each member's totalPaidSen, totalShareSen, and netBalanceSen.
-       * netBalanceSen = totalPaidSen - totalShareSen
-       *   > 0 means the member overpaid and should RECEIVE money.
-       *   < 0 means the member underpaid and should PAY money.
-       */
-      function calculateBalances() {
-        const balances = {};
-        for (const member of state.members) {
-          balances[member] = {
-            name: member,
-            paidSen: 0,
-            shareSen: 0,
-            netSen: 0
-          };
-        }
-
-        for (const exp of state.expenses) {
-          if (balances[exp.paidBy]) {
-            balances[exp.paidBy].paidSen += exp.amountSen;
-          }
-
-          const shares = getExpenseSharesSen(exp, balances);
-          for (const [member, shareSen] of Object.entries(shares)) {
-            balances[member].shareSen += shareSen;
-          }
-        }
-
-        for (const member of state.members) {
-          balances[member].netSen = balances[member].paidSen - balances[member].shareSen;
-        }
-
-        return balances;
-      }
-
-      /**
-       * Counts how many individual pairwise debts exist BEFORE global settle-up.
-       * For every expense, each participant (other than the payer) owes their share
-       * directly to the payer. We net opposite debts between each pair {A, B}
-       * (e.g., if A owes B RM 10 and B owes A RM 4, that is 1 pairwise debt of RM 6).
-       */
-      function countIndividualPairwiseDebts() {
-        const members = state.members;
-        const owes = {};
-        for (const a of members) {
-          owes[a] = {};
-          for (const b of members) {
-            owes[a][b] = 0;
-          }
-        }
-
-        for (const exp of state.expenses) {
-          const payer = exp.paidBy;
-          if (!owes[payer]) continue;
-
-          const shares = getExpenseSharesSen(exp, owes);
-          for (const [member, shareSen] of Object.entries(shares)) {
-            if (member !== payer) {
-              owes[member][payer] += shareSen;
-            }
-          }
-        }
-
-        let pairCount = 0;
-        for (let i = 0; i < members.length; i++) {
-          for (let j = i + 1; j < members.length; j++) {
-            const a = members[i];
-            const b = members[j];
-            const netBetweenPair = owes[a][b] - owes[b][a];
-            if (netBetweenPair !== 0) {
-              pairCount++;
-            }
-          }
-        }
-        return pairCount;
-      }
-
-      /* =========================================================================
-       * Greedy Settle-Up Algorithm
-       * =========================================================================
-       *
-       * Goal: Minimize the number of bank/DuitNow transfers needed so every
-       * member's net balance becomes RM 0.00.
-       *
-       * Step-by-step:
-       * 1. Separate all members with non-zero net balances into two lists:
-       *    - `creditors`: members with netSen > 0 (people who should RECEIVE money)
-       *    - `debtors`:   members with netSen < 0 (people who should PAY money),
-       *                   stored with their positive owed amount (`Math.abs(netSen)`).
-       *
-       * 2. Repeat while both `debtors` and `creditors` still have entries:
-       *    a) Sort `debtors` descending so index 0 is the person who owes the MOST.
-       *    b) Sort `creditors` descending so index 0 is the person who is owed the MOST.
-       *    c) Let `transferSen = Math.min(topDebtor.amountSen, topCreditor.amountSen)`.
-       *       This is the largest exact amount that settles at least one of the two.
-       *    d) Record the transfer: `topDebtor` pays `topCreditor` `transferSen`.
-       *    e) Subtract `transferSen` from both `topDebtor.amountSen` and `topCreditor.amountSen`.
-       *    f) Remove whichever party (or both!) reached 0 sen.
-       *
-       * 3. Because all net balances sum to 0 in exact integer sen, both lists
-       *    become empty at the exact same step and every member ends at 0 sen.
-       *    With N members, this produces at most N - 1 transfers.
-       */
-      function computeSettleUp() {
-        const balances = calculateBalances();
-        const beforeDebts = countIndividualPairwiseDebts();
-
-        // Step 1: Build creditors (owed money) and debtors (owe money) lists in integer sen.
-        const creditors = [];
-        const debtors = [];
-
-        for (const member of state.members) {
-          const net = balances[member].netSen;
-          if (net > 0) {
-            creditors.push({ name: member, amountSen: net });
-          } else if (net < 0) {
-            debtors.push({ name: member, amountSen: -net });
-          }
-        }
-
-        const transfers = [];
-
-        // Step 2: Greedily match the biggest debtor with the biggest creditor.
-        while (debtors.length > 0 && creditors.length > 0) {
-          // 2a & 2b: Sort descending by amountSen (tie-break alphabetically for determinism).
-          debtors.sort((a, b) => b.amountSen - a.amountSen || a.name.localeCompare(b.name));
-          creditors.sort((a, b) => b.amountSen - a.amountSen || a.name.localeCompare(b.name));
-
-          const biggestDebtor = debtors[0];
-          const biggestCreditor = creditors[0];
-
-          // 2c: Transfer the smaller of the two amounts.
-          const transferSen = Math.min(biggestDebtor.amountSen, biggestCreditor.amountSen);
-
-          // 2d: Record this transfer.
-          transfers.push({
-            from: biggestDebtor.name,
-            to: biggestCreditor.name,
-            amountSen: transferSen
-          });
-
-          // 2e: Reduce both remaining balances by transferSen.
-          biggestDebtor.amountSen -= transferSen;
-          biggestCreditor.amountSen -= transferSen;
-
-          // 2f: Remove anyone whose remaining balance has reached 0.
-          if (biggestDebtor.amountSen === 0) {
-            debtors.shift();
-          }
-          if (biggestCreditor.amountSen === 0) {
-            creditors.shift();
-          }
-        }
-
-        return {
-          beforeDebts,
-          transfers
-        };
-      }
-
-      /* =========================================================================
-       * Storage (URL Hash Sharing + localStorage)
-       * ========================================================================= */
-
-      function parseValidState(parsed) {
-        if (!parsed || !Array.isArray(parsed.members) || !Array.isArray(parsed.expenses)) {
-          return null;
-        }
-        const members = parsed.members.filter((m) => typeof m === "string" && m.trim().length > 0);
-        const expenses = [];
-
-        parsed.expenses.forEach((e, idx) => {
-          if (
-            !e ||
-            typeof e.description !== "string" ||
-            !Number.isInteger(e.amountSen) ||
-            e.amountSen <= 0 ||
-            typeof e.paidBy !== "string" ||
-            !Array.isArray(e.splitBetween)
-          ) {
-            return;
-          }
-
-          const splitBetween = e.splitBetween.filter((m) => typeof m === "string");
-          const rawMode = e.splitMode;
-          const splitMode =
-            rawMode === "shares" || rawMode === "exact" ? rawMode : "equal";
-
-          const cleanExp = {
-            id: typeof e.id === "string" && e.id ? e.id : `shared_${Date.now()}_${idx}`,
-            description: e.description,
-            amountSen: e.amountSen,
-            paidBy: e.paidBy,
-            splitMode,
-            splitBetween
-          };
-
-          if (splitMode === "shares" && e.splitShares && typeof e.splitShares === "object") {
-            const cleanShares = {};
-            let totalShares = 0;
-            for (const m of splitBetween) {
-              const s = e.splitShares[m];
-              if (Number.isInteger(s) && s > 0) {
-                cleanShares[m] = s;
-                totalShares += s;
-              }
-            }
-            if (totalShares <= 0) return;
-            cleanExp.splitShares = cleanShares;
-            cleanExp.splitBetween = Object.keys(cleanShares);
-          } else if (splitMode === "exact" && e.splitExactSen && typeof e.splitExactSen === "object") {
-            const cleanExact = {};
-            let sumSen = 0;
-            for (const m of splitBetween) {
-              const amt = e.splitExactSen[m];
-              if (Number.isInteger(amt) && amt > 0) {
-                cleanExact[m] = amt;
-                sumSen += amt;
-              }
-            }
-            if (sumSen !== e.amountSen) return;
-            cleanExp.splitExactSen = cleanExact;
-            cleanExp.splitBetween = Object.keys(cleanExact);
-          }
-
-          if (cleanExp.splitBetween.length > 0) {
-            expenses.push(cleanExp);
-          }
-        });
-
-        return { members, expenses };
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error("Failed to save to localStorage:", err);
-        }
-      }
-
-      function loadStateFromUrlHash() {
-        try {
-          const hash = window.location.hash || "";
-          if (!hash.startsWith("#data=")) return false;
-          if (typeof LZString === "undefined") return false;
-
-          const compressed = hash.slice("#data=".length).trim();
-          if (!compressed) return false;
-
-          const decompressed = LZString.decompressFromEncodedURIComponent(compressed);
-          if (!decompressed) return false;
-
-          const valid = parseValidState(JSON.parse(decompressed));
-          if (!valid) return false;
-
-          state = valid;
-          saveState();
-          return true;
-        } catch (err) {
-          console.error("Failed to load state from URL hash:", err);
-          return false;
-        }
-      }
-
-      function loadStateFromLocalStorage() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const valid = parseValidState(JSON.parse(raw));
-          if (valid) {
-            state = valid;
-          }
-        } catch (err) {
-          console.error("Failed to load from localStorage:", err);
-        }
-      }
-
-      function loadState() {
-        // Priority 1: Load from URL #data= hash if present and valid (and sync to localStorage).
-        if (loadStateFromUrlHash()) {
-          return;
-        }
-        // Priority 2: Fall back to localStorage as usual.
-        loadStateFromLocalStorage();
-      }
-
-      async function copyTextToClipboard(text) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            return true;
-          }
-          throw new Error("Clipboard API unavailable");
-        } catch (_) {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          let copied = false;
-          try {
-            copied = document.execCommand("copy");
-          } catch (_) {
-            copied = false;
-          }
-          document.body.removeChild(ta);
-          return copied;
-        }
-      }
-
-      /* =========================================================================
-       * Rendering
-       * ========================================================================= */
-
-      function setFeedback(el, message, type = "") {
-        el.textContent = message;
-        el.className = "feedback" + (type ? ` ${type}` : "");
-      }
-
-      function renderMembers() {
-        memberChips.innerHTML = "";
-        const count = state.members.length;
-        memberCount.textContent = `${count} ${count === 1 ? "member" : "members"}`;
-        memberEmpty.style.display = count === 0 ? "block" : "none";
-
-        for (const name of state.members) {
-          const chip = document.createElement("span");
-          chip.className = "chip";
-
-          const label = document.createElement("span");
-          label.textContent = name;
-
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.className = "chip-remove";
-          removeBtn.setAttribute("aria-label", `Remove ${name}`);
-          removeBtn.title = `Remove ${name}`;
-          removeBtn.textContent = "×";
-          removeBtn.addEventListener("click", () => handleRemoveMember(name));
-
-          chip.appendChild(label);
-          chip.appendChild(removeBtn);
-          memberChips.appendChild(chip);
-        }
-      }
-
-      function updateExactAmountHint() {
-        if (currentSplitMode !== "exact") return;
-        const totalSen = parseRmToSen(expenseAmountInput.value);
-        const inputs = splitCustomInputs.querySelectorAll('input[data-exact-member]');
-        let sumSen = 0;
-        let hasInvalid = false;
-
-        inputs.forEach((input) => {
-          const parsed = parseNonNegativeRmToSen(input.value);
-          if (parsed === null) {
-            hasInvalid = true;
-          } else {
-            sumSen += parsed;
-          }
-        });
-
-        if (hasInvalid) {
-          splitModeHint.textContent = "Enter valid RM amounts (up to 2 decimals)";
-          splitModeHint.className = "split-hint error";
-          return;
-        }
-
-        if (totalSen === null) {
-          splitModeHint.textContent = `Entered: ${formatRM(sumSen)}`;
-          splitModeHint.className = "split-hint";
-          return;
-        }
-
-        const diffSen = totalSen - sumSen;
-        if (diffSen === 0) {
-          splitModeHint.textContent = `Exact total matched (${formatRM(totalSen)})`;
-          splitModeHint.className = "split-hint success";
-        } else if (diffSen > 0) {
-          splitModeHint.textContent = `Remaining: ${formatRM(diffSen)}`;
-          splitModeHint.className = "split-hint error";
-        } else {
-          splitModeHint.textContent = `Over by: ${formatRM(diffSen, true)}`;
-          splitModeHint.className = "split-hint error";
-        }
-      }
-
-      function renderSplitInputs() {
-        splitCheckboxes.innerHTML = "";
-        splitCustomInputs.innerHTML = "";
-
-        if (currentSplitMode === "equal") {
-          splitSectionLabel.textContent = "Split between";
-          equalQuickActions.style.display = "block";
-          splitModeHint.style.display = "none";
-          splitCheckboxes.style.display = "flex";
-          splitCustomInputs.style.display = "none";
-
-          for (const name of state.members) {
-            const pill = document.createElement("label");
-            pill.className = "checkbox-pill";
-
-            const cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.name = "splitBetween";
-            cb.value = name;
-            cb.checked = true;
-
-            const text = document.createElement("span");
-            text.textContent = name;
-
-            pill.appendChild(cb);
-            pill.appendChild(text);
-            splitCheckboxes.appendChild(pill);
-          }
-        } else if (currentSplitMode === "shares") {
-          splitSectionLabel.textContent = "Shares per member";
-          equalQuickActions.style.display = "none";
-          splitModeHint.style.display = "inline";
-          splitModeHint.textContent = "Set 0 to exclude a member";
-          splitModeHint.className = "split-hint";
-          splitCheckboxes.style.display = "none";
-          splitCustomInputs.style.display = "grid";
-
-          for (const name of state.members) {
-            const row = document.createElement("div");
-            row.className = "split-member-row";
-
-            const label = document.createElement("span");
-            label.className = "member-label";
-            label.textContent = name;
-            label.title = name;
-
-            const wrap = document.createElement("div");
-            wrap.className = "input-wrap";
-
-            const input = document.createElement("input");
-            input.type = "number";
-            input.className = "share-input";
-            input.min = "0";
-            input.step = "1";
-            input.value = "1";
-            input.inputMode = "numeric";
-            input.dataset.shareMember = name;
-            input.setAttribute("aria-label", `Shares for ${name}`);
-
-            const unit = document.createElement("span");
-            unit.className = "input-prefix";
-            unit.textContent = "sh";
-
-            wrap.appendChild(input);
-            wrap.appendChild(unit);
-            row.appendChild(label);
-            row.appendChild(wrap);
-            splitCustomInputs.appendChild(row);
-          }
-        } else if (currentSplitMode === "exact") {
-          splitSectionLabel.textContent = "Exact amount per member";
-          equalQuickActions.style.display = "none";
-          splitModeHint.style.display = "inline";
-          splitCheckboxes.style.display = "none";
-          splitCustomInputs.style.display = "grid";
-
-          for (const name of state.members) {
-            const row = document.createElement("div");
-            row.className = "split-member-row";
-
-            const label = document.createElement("span");
-            label.className = "member-label";
-            label.textContent = name;
-            label.title = name;
-
-            const wrap = document.createElement("div");
-            wrap.className = "input-wrap";
-
-            const prefix = document.createElement("span");
-            prefix.className = "input-prefix";
-            prefix.textContent = "RM";
-
-            const input = document.createElement("input");
-            input.type = "number";
-            input.min = "0";
-            input.step = "0.01";
-            input.value = "0.00";
-            input.placeholder = "0.00";
-            input.inputMode = "decimal";
-            input.dataset.exactMember = name;
-            input.setAttribute("aria-label", `Exact RM amount for ${name}`);
-            input.addEventListener("input", updateExactAmountHint);
-
-            wrap.appendChild(prefix);
-            wrap.appendChild(input);
-            row.appendChild(label);
-            row.appendChild(wrap);
-            splitCustomInputs.appendChild(row);
-          }
-
-          updateExactAmountHint();
-        }
-      }
-
-      function renderExpenseFormControls() {
-        const previousPaidBy = expensePaidBySelect.value;
-
-        // Populate Paid By dropdown
-        expensePaidBySelect.innerHTML = "";
-        if (state.members.length === 0) {
-          const opt = document.createElement("option");
-          opt.value = "";
-          opt.textContent = "Add members first";
-          expensePaidBySelect.appendChild(opt);
-          expensePaidBySelect.disabled = true;
-        } else {
-          expensePaidBySelect.disabled = false;
-          for (const name of state.members) {
-            const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
-            expensePaidBySelect.appendChild(opt);
-          }
-          if (state.members.includes(previousPaidBy)) {
-            expensePaidBySelect.value = previousPaidBy;
-          }
-        }
-
-        renderSplitInputs();
-
-        const disabled = state.members.length === 0;
-        addExpenseBtn.disabled = disabled;
-        selectAllBtn.disabled = disabled;
-        selectNoneBtn.disabled = disabled;
-        splitModeRadios.forEach((r) => {
-          r.disabled = disabled;
-        });
-      }
-
-      function renderExpenses() {
-        expenseList.innerHTML = "";
-        const totalSen = state.expenses.reduce((sum, e) => sum + e.amountSen, 0);
-        totalSpendEl.textContent = `Total: ${formatRM(totalSen)}`;
-
-        if (state.expenses.length === 0) {
-          expenseEmpty.style.display = "block";
-          return;
-        }
-        expenseEmpty.style.display = "none";
-
-        for (const exp of state.expenses) {
-          const item = document.createElement("div");
-          item.className = "expense-item";
-
-          const main = document.createElement("div");
-          main.className = "expense-main";
-
-          const mode = exp.splitMode || "equal";
-          const title = document.createElement("div");
-          title.className = "expense-title";
-          title.appendChild(document.createTextNode(exp.description));
-
-          const tag = document.createElement("span");
-          if (mode === "shares") {
-            tag.className = "split-tag mode-shares";
-            tag.textContent = "Split by shares";
-          } else if (mode === "exact") {
-            tag.className = "split-tag mode-exact";
-            tag.textContent = "Exact amounts";
-          } else {
-            tag.className = "split-tag";
-            tag.textContent = "Split equally";
-          }
-          title.appendChild(tag);
-
-          let splitLabel = "";
-          if (mode === "shares" && exp.splitShares) {
-            splitLabel = exp.splitBetween
-              .map((m) => `${m} (${exp.splitShares[m]}sh)`)
-              .join(", ");
-          } else if (mode === "exact" && exp.splitExactSen) {
-            splitLabel = exp.splitBetween
-              .map((m) => `${m} (${formatRM(exp.splitExactSen[m])})`)
-              .join(", ");
-          } else {
-            splitLabel =
-              exp.splitBetween.length === state.members.length
-                ? `Everyone (${exp.splitBetween.length})`
-                : exp.splitBetween.join(", ");
-          }
-
-          const meta = document.createElement("div");
-          meta.className = "expense-meta";
-          meta.textContent = `Paid by ${exp.paidBy} · ${splitLabel}`;
-
-          main.appendChild(title);
-          main.appendChild(meta);
-
-          const right = document.createElement("div");
-          right.className = "expense-right";
-
-          const amount = document.createElement("span");
-          amount.className = "amount";
-          amount.textContent = formatRM(exp.amountSen);
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-delete";
-          delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", () => handleDeleteExpense(exp.id));
-
-          right.appendChild(amount);
-          right.appendChild(delBtn);
-
-          item.appendChild(main);
-          item.appendChild(right);
-          expenseList.appendChild(item);
-        }
-      }
-
-      function renderBalances() {
-        if (state.members.length === 0) {
-          balancesTableWrap.style.display = "none";
-          balancesEmpty.style.display = "block";
-          return;
-        }
-
-        balancesTableWrap.style.display = "block";
-        balancesEmpty.style.display = "none";
-        balancesBody.innerHTML = "";
-
-        const balances = calculateBalances();
-
-        for (const member of state.members) {
-          const b = balances[member];
-          const tr = document.createElement("tr");
-
-          const nameTd = document.createElement("td");
-          nameTd.textContent = b.name;
-          nameTd.style.fontWeight = "600";
-
-          const paidTd = document.createElement("td");
-          paidTd.className = "num";
-          paidTd.textContent = formatRM(b.paidSen);
-
-          const shareTd = document.createElement("td");
-          shareTd.className = "num";
-          shareTd.textContent = formatRM(b.shareSen);
-
-          const netTd = document.createElement("td");
-          netTd.className = "num";
-
-          const badge = document.createElement("span");
-          if (b.netSen > 0) {
-            badge.className = "badge badge-receive";
-            badge.textContent = `+${formatRM(b.netSen)}`;
-          } else if (b.netSen < 0) {
-            badge.className = "badge badge-pay";
-            badge.textContent = `-${formatRM(b.netSen, true)}`;
-          } else {
-            badge.className = "badge badge-settled";
-            badge.textContent = "RM 0.00";
-          }
-
-          netTd.appendChild(badge);
-          tr.appendChild(nameTd);
-          tr.appendChild(paidTd);
-          tr.appendChild(shareTd);
-          tr.appendChild(netTd);
-          balancesBody.appendChild(tr);
-        }
-      }
-
-      function renderSettlement() {
-        settleOutput.innerHTML = "";
-
-        if (!lastSettlement) {
-          copyWhatsappBtn.disabled = true;
-          const p = document.createElement("p");
-          p.className = "empty-state";
-          p.textContent = 'Click "Settle Up" to calculate the fewest transfers needed.';
-          settleOutput.appendChild(p);
-          return;
-        }
-
-        const { beforeDebts, transfers } = lastSettlement;
-        copyWhatsappBtn.disabled = false;
-
-        const banner = document.createElement("div");
-        banner.className = "debt-summary-banner";
-        banner.textContent = `Before: ${beforeDebts} individual ${beforeDebts === 1 ? "debt" : "debts"} → After: ${transfers.length} ${transfers.length === 1 ? "transfer" : "transfers"}`;
-        settleOutput.appendChild(banner);
-
-        if (transfers.length === 0) {
-          const p = document.createElement("p");
-          p.className = "empty-state";
-          p.style.marginTop = "12px";
-          p.textContent = "Everyone is already settled! No transfers needed.";
-          settleOutput.appendChild(p);
-          return;
-        }
-
-        const ul = document.createElement("ul");
-        ul.className = "transfer-list";
-
-        for (const t of transfers) {
-          const li = document.createElement("li");
-          li.className = "transfer-item";
-
-          const text = document.createElement("span");
-          text.className = "transfer-text";
-          text.innerHTML = "";
-          const fromEl = document.createElement("strong");
-          fromEl.textContent = t.from;
-          const toEl = document.createElement("strong");
-          toEl.textContent = t.to;
-          text.appendChild(fromEl);
-          text.appendChild(document.createTextNode(" pays "));
-          text.appendChild(toEl);
-          text.appendChild(document.createTextNode(` ${formatRM(t.amountSen)}`));
-
-          const amount = document.createElement("span");
-          amount.className = "transfer-amount";
-          amount.textContent = formatRM(t.amountSen);
-
-          li.appendChild(text);
-          li.appendChild(amount);
-          ul.appendChild(li);
-        }
-
-        settleOutput.appendChild(ul);
-      }
-
-      function renderAll() {
-        renderMembers();
-        renderExpenseFormControls();
-        renderExpenses();
-        renderBalances();
-        renderSettlement();
-      }
-
-      /* =========================================================================
-       * Event Handlers
-       * ========================================================================= */
-
-      memberForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = memberNameInput.value.trim().replace(/\s+/g, " ");
-        if (!name) {
-          setFeedback(memberFeedback, "Please enter a member name.", "error");
-          return;
-        }
-
-        const exists = state.members.some((m) => m.toLowerCase() === name.toLowerCase());
-        if (exists) {
-          setFeedback(memberFeedback, `"${name}" is already in the group.`, "error");
-          return;
-        }
-
-        state.members.push(name);
-        memberNameInput.value = "";
-        lastSettlement = null;
-        setFeedback(memberFeedback, "");
-        setFeedback(settleFeedback, "");
-        saveState();
-        renderAll();
-        memberNameInput.focus();
-      });
-
-      function handleRemoveMember(name) {
-        const usedInExpenses = state.expenses.filter(
-          (exp) => exp.paidBy === name || exp.splitBetween.includes(name)
-        );
-
-        if (usedInExpenses.length > 0) {
-          const ok = window.confirm(
-            `${name} is part of ${usedInExpenses.length} expense(s). Remove ${name} and delete/update those expenses?`
-          );
-          if (!ok) return;
-
-          // Remove expenses paid by this member, and remove this member from split data of others.
-          // Delete any expense that would have 0 people or RM 0.00 left.
-          state.expenses = state.expenses
-            .filter((exp) => exp.paidBy !== name)
-            .map((exp) => {
-              const mode = exp.splitMode || "equal";
-              const remainingMembers = exp.splitBetween.filter((m) => m !== name);
-
-              if (mode === "shares" && exp.splitShares) {
-                const nextShares = { ...exp.splitShares };
-                delete nextShares[name];
-                return { ...exp, splitBetween: remainingMembers, splitShares: nextShares };
-              }
-
-              if (mode === "exact" && exp.splitExactSen) {
-                const removedSen = exp.splitExactSen[name] || 0;
-                const nextExact = { ...exp.splitExactSen };
-                delete nextExact[name];
-                return {
-                  ...exp,
-                  amountSen: exp.amountSen - removedSen,
-                  splitBetween: remainingMembers,
-                  splitExactSen: nextExact
-                };
-              }
-
-              return { ...exp, splitBetween: remainingMembers };
-            })
-            .filter((exp) => exp.splitBetween.length > 0 && exp.amountSen > 0);
-        }
-
-        state.members = state.members.filter((m) => m !== name);
-        lastSettlement = null;
-        setFeedback(memberFeedback, "");
-        setFeedback(settleFeedback, "");
-        saveState();
-        renderAll();
-      }
-
-      splitModeRadios.forEach((radio) => {
-        radio.addEventListener("change", () => {
-          if (radio.checked) {
-            currentSplitMode = radio.value;
-            setFeedback(expenseFeedback, "");
-            renderSplitInputs();
-          }
-        });
-      });
-
-      expenseAmountInput.addEventListener("input", updateExactAmountHint);
-
-      selectAllBtn.addEventListener("click", () => {
-        splitCheckboxes.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-          cb.checked = true;
-        });
-      });
-
-      selectNoneBtn.addEventListener("click", () => {
-        splitCheckboxes.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-          cb.checked = false;
-        });
-      });
-
-      expenseForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        if (state.members.length === 0) {
-          setFeedback(expenseFeedback, "Add at least one member first.", "error");
-          return;
-        }
-
-        const description = expenseDescInput.value.trim();
-        if (!description) {
-          setFeedback(expenseFeedback, "Please enter a description.", "error");
-          expenseDescInput.focus();
-          return;
-        }
-
-        const amountSen = parseRmToSen(expenseAmountInput.value);
-        if (amountSen === null) {
-          setFeedback(expenseFeedback, "Please enter a valid positive RM amount (up to 2 decimal places).", "error");
-          expenseAmountInput.focus();
-          return;
-        }
-
-        const paidBy = expensePaidBySelect.value;
-        if (!state.members.includes(paidBy)) {
-          setFeedback(expenseFeedback, "Please select who paid.", "error");
-          return;
-        }
-
-        const newExpense = {
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          description,
-          amountSen,
-          paidBy,
-          splitMode: currentSplitMode,
-          splitBetween: []
-        };
-
-        if (currentSplitMode === "equal") {
-          const splitBetween = Array.from(
-            splitCheckboxes.querySelectorAll('input[type="checkbox"]:checked')
-          ).map((cb) => cb.value);
-
-          if (splitBetween.length === 0) {
-            setFeedback(expenseFeedback, "Tick at least one member to split between.", "error");
-            return;
-          }
-          newExpense.splitBetween = splitBetween;
-        } else if (currentSplitMode === "shares") {
-          const shareInputs = splitCustomInputs.querySelectorAll('input[data-share-member]');
-          const splitShares = {};
-          const splitBetween = [];
-          let totalShares = 0;
-
-          for (const input of shareInputs) {
-            const member = input.dataset.shareMember;
-            const raw = String(input.value).trim();
-            if (!/^\d+$/.test(raw)) {
-              setFeedback(expenseFeedback, `Enter a valid whole number of shares (0 or more) for ${member}.`, "error");
-              input.focus();
-              return;
-            }
-            const shares = parseInt(raw, 10);
-            if (shares > 0) {
-              splitShares[member] = shares;
-              splitBetween.push(member);
-              totalShares += shares;
-            }
-          }
-
-          if (totalShares <= 0) {
-            setFeedback(expenseFeedback, "Total shares must be greater than 0.", "error");
-            return;
-          }
-
-          newExpense.splitBetween = splitBetween;
-          newExpense.splitShares = splitShares;
-        } else if (currentSplitMode === "exact") {
-          const exactInputs = splitCustomInputs.querySelectorAll('input[data-exact-member]');
-          const splitExactSen = {};
-          const splitBetween = [];
-          let sumExactSen = 0;
-
-          for (const input of exactInputs) {
-            const member = input.dataset.exactMember;
-            const sen = parseNonNegativeRmToSen(input.value);
-            if (sen === null) {
-              setFeedback(expenseFeedback, `Enter a valid RM amount (up to 2 decimal places) for ${member}.`, "error");
-              input.focus();
-              return;
-            }
-            if (sen > 0) {
-              splitExactSen[member] = sen;
-              splitBetween.push(member);
-              sumExactSen += sen;
-            }
-          }
-
-          if (sumExactSen !== amountSen) {
-            const diffSen = amountSen - sumExactSen;
-            if (diffSen > 0) {
-              setFeedback(
-                expenseFeedback,
-                `Exact amounts must equal ${formatRM(amountSen)}. Remaining: ${formatRM(diffSen)}`,
-                "error"
-              );
-            } else {
-              setFeedback(
-                expenseFeedback,
-                `Exact amounts must equal ${formatRM(amountSen)}. Over by: ${formatRM(diffSen, true)}`,
-                "error"
-              );
-            }
-            return;
-          }
-
-          newExpense.splitBetween = splitBetween;
-          newExpense.splitExactSen = splitExactSen;
-        }
-
-        state.expenses.push(newExpense);
-
-        expenseDescInput.value = "";
-        expenseAmountInput.value = "";
-        lastSettlement = null;
-        setFeedback(expenseFeedback, "");
-        setFeedback(settleFeedback, "");
-        saveState();
-        renderAll();
-        expenseDescInput.focus();
-      });
-
-      function handleDeleteExpense(id) {
-        state.expenses = state.expenses.filter((exp) => exp.id !== id);
-        lastSettlement = null;
-        setFeedback(settleFeedback, "");
-        saveState();
-        renderAll();
-      }
-
-      settleUpBtn.addEventListener("click", () => {
-        if (state.members.length === 0) {
-          setFeedback(settleFeedback, "Add members and expenses first.", "error");
-          return;
-        }
-        lastSettlement = computeSettleUp();
-        setFeedback(settleFeedback, "");
-        renderSettlement();
-      });
-
-      function buildWhatsAppSummary() {
-        const totalSen = state.expenses.reduce((sum, e) => sum + e.amountSen, 0);
-        const { beforeDebts, transfers } = lastSettlement;
-
-        const lines = [
-          "*SplitKawan — Settle Up Summary*",
-          `Total group spend: ${formatRM(totalSen)}`,
-          `Before: ${beforeDebts} individual ${beforeDebts === 1 ? "debt" : "debts"} → After: ${transfers.length} ${transfers.length === 1 ? "transfer" : "transfers"}`,
-          ""
-        ];
-
-        if (transfers.length === 0) {
-          lines.push("Everyone is already settled! RM 0.00 to transfer.");
-        } else {
-          lines.push("*Transfers to make:*");
-          transfers.forEach((t, idx) => {
-            lines.push(`${idx + 1}. ${t.from} pays ${t.to} ${formatRM(t.amountSen)}`);
-          });
-        }
-
-        return lines.join("\n");
-      }
-
-      copyWhatsappBtn.addEventListener("click", async () => {
-        if (!lastSettlement) return;
-        const text = buildWhatsAppSummary();
-        const copied = await copyTextToClipboard(text);
-        if (copied) {
-          setFeedback(settleFeedback, "Copied! Ready to paste into WhatsApp.", "success");
-        } else {
-          setFeedback(settleFeedback, "Could not copy automatically. Please copy from the list above.", "error");
-        }
-      });
-
-      shareLinkBtn.addEventListener("click", async () => {
-        if (typeof LZString === "undefined") {
-          setFeedback(shareFeedback, "Unable to create share link (LZ-String library not loaded).", "error");
-          return;
-        }
-
-        const payload = JSON.stringify({
-          members: state.members,
-          expenses: state.expenses
-        });
-        const compressed = LZString.compressToEncodedURIComponent(payload);
-        const newHash = `#data=${compressed}`;
-
-        // Update the URL hash without reloading the page
-        try {
-          history.replaceState(null, "", newHash);
-        } catch (_) {
-          window.location.hash = `data=${compressed}`;
-        }
-
-        const shareUrl = `${window.location.href.split("#")[0]}${newHash}`;
-        const copied = await copyTextToClipboard(shareUrl);
-
-        if (copied) {
-          setFeedback(shareFeedback, "Link copied! Paste it in your WhatsApp group.", "success");
-        } else {
-          setFeedback(shareFeedback, "URL updated! Copy the link from your browser address bar.", "error");
-        }
-      });
-
-      printBtn.addEventListener("click", () => {
-        // Ensure settle-up is computed before printing if there are members
-        if (state.members.length > 0 && !lastSettlement) {
-          lastSettlement = computeSettleUp();
-          renderSettlement();
-        }
-        printDateEl.textContent = `Printed on ${new Date().toLocaleDateString("en-MY", {
-          day: "numeric",
-          month: "short",
-          year: "numeric"
-        })}`;
-        window.print();
-      });
-
-      /* =========================================================================
-       * Example Data & Reset
-       * ========================================================================= */
-
-      function getExampleData() {
-        const members = ["Ali", "Mei Ling", "Priya", "Haziq", "Jason", "Aina"];
-        const all = [...members];
-
-        // 10 realistic Malaysian university student expenses (amounts in integer sen)
-        const expenses = [
-          {
-            id: "ex_1",
-            description: "Monthly house rent (Subang Jaya)",
-            amountSen: 180000, // RM 1,800.00
-            paidBy: "Ali",
-            splitBetween: [...all]
-          },
-          {
-            id: "ex_2",
-            description: "TNB electricity bill",
-            amountSen: 18450, // RM 184.50
-            paidBy: "Mei Ling",
-            splitBetween: [...all]
-          },
-          {
-            id: "ex_3",
-            description: "TIME Fibre WiFi (500Mbps)",
-            amountSen: 13900, // RM 139.00 (13900 % 6 = 4 -> tests remainder sen)
-            paidBy: "Jason",
-            splitBetween: [...all]
-          },
-          {
-            id: "ex_4",
-            description: "Air Selangor water bill",
-            amountSen: 3240, // RM 32.40
-            paidBy: "Priya",
-            splitBetween: [...all]
-          },
-          {
-            id: "ex_5",
-            description: "Lotus's weekly groceries",
-            amountSen: 21580, // RM 215.80 (21580 % 6 = 4)
-            paidBy: "Aina",
-            splitBetween: [...all]
-          },
-          {
-            id: "ex_6",
-            description: "Genting trip — petrol & Karak toll",
-            amountSen: 9650, // RM 96.50
-            paidBy: "Haziq",
-            splitBetween: ["Ali", "Mei Ling", "Priya", "Haziq", "Jason"] // Aina stayed back
-          },
-          {
-            id: "ex_7",
-            description: "Genting homestay & Awana SkyWay",
-            amountSen: 58000, // RM 580.00
-            paidBy: "Mei Ling",
-            splitBetween: ["Ali", "Mei Ling", "Priya", "Haziq", "Jason"]
-          },
-          {
-            id: "ex_8",
-            description: "Genting steamboat dinner",
-            amountSen: 24875, // RM 248.75
-            paidBy: "Priya",
-            splitBetween: ["Ali", "Mei Ling", "Priya", "Haziq", "Jason"]
-          },
-          {
-            id: "ex_9",
-            description: "Mamak supper after study session",
-            amountSen: 7340, // RM 73.40 (7340 % 6 = 2)
-            paidBy: "Haziq",
-            splitBetween: [...all]
-          },
-          {
-            id: "ex_10",
-            description: "99 Speedmart dish soap & toilet paper",
-            amountSen: 4790, // RM 47.90 (4790 % 6 = 2)
-            paidBy: "Aina",
-            splitBetween: [...all]
-          }
-        ];
-
-        return { members, expenses };
-      }
-
-      loadExampleBtn.addEventListener("click", () => {
-        if (state.members.length > 0 || state.expenses.length > 0) {
-          const ok = window.confirm("Replace current data with the 6-member example?");
-          if (!ok) return;
-        }
-        state = getExampleData();
-        lastSettlement = null;
-        setFeedback(memberFeedback, "");
-        setFeedback(expenseFeedback, "");
-        setFeedback(settleFeedback, "");
-        setFeedback(shareFeedback, "");
-        saveState();
-        renderAll();
-      });
-
-      resetAllBtn.addEventListener("click", () => {
-        if (state.members.length === 0 && state.expenses.length === 0 && !window.location.hash) return;
-        const ok = window.confirm("Reset all members and expenses? This cannot be undone.");
-        if (!ok) return;
-
-        state = { members: [], expenses: [] };
-        lastSettlement = null;
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (_) {}
-        try {
-          history.replaceState(null, "", window.location.pathname + window.location.search);
-        } catch (_) {
-          window.location.hash = "";
-        }
-        setFeedback(memberFeedback, "");
-        setFeedback(expenseFeedback, "");
-        setFeedback(settleFeedback, "");
-        setFeedback(shareFeedback, "");
-        renderAll();
-      });
-
-      // Initialize app on page load
-      loadState();
-      renderAll();
-    })();
-  </script>
+</header>
+
+<div class="hero">
+  <h1>Can I afford the lifestyle I want, and am I financially prepared for unexpected situations?</h1>
+  <p>Plan your first salary, budget, emergency fund &amp; savings growth and life events — all in your browser, nothing saved or sent anywhere.</p>
+</div>
+
+<main>
+<!-- MODULE 1 -->
+<section id="m1">
+  <h2>1 · Salary Calculator <small>From gross pay to take-home pay</small></h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>Your salary</h3>
+      <label for="salary">Expected monthly gross salary</label>
+      <div class="inp"><span>RM</span><input type="number" id="salary" data-k="salary" min="0" step="50" inputmode="decimal"></div>
+      <div id="salRows" style="margin-top:10px"></div>
+      <div class="big"><div>Estimated Net Take-Home Salary</div><div class="v" id="netOut">RM 0</div></div>
+      <p class="note">Estimates only. Actual payslip may differ.</p>
+    </div>
+    <div class="card">
+      <h3>Net salary vs. deductions</h3>
+      <div class="chartbox"><canvas id="chSalary"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 2 -->
+<section id="m2">
+  <h2>2 · Monthly Cash Flow Planner <small>Where does your take-home pay go?</small></h2>
+  <div class="banner" id="warnBanner"></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>Monthly expenses</h3>
+      <label for="food">Food</label><div class="inp"><span>RM</span><input type="number" id="food" data-k="food" min="0" step="10" inputmode="decimal"></div>
+      <label for="transport">Transport</label><div class="inp"><span>RM</span><input type="number" id="transport" data-k="transport" min="0" step="10" inputmode="decimal"></div>
+      <label for="rent">Rent / Housing</label><div class="inp"><span>RM</span><input type="number" id="rent" data-k="rent" min="0" step="10" inputmode="decimal"></div>
+      <label for="utilities">Utilities &amp; Phone</label><div class="inp"><span>RM</span><input type="number" id="utilities" data-k="utilities" min="0" step="10" inputmode="decimal"></div>
+      <label for="other">Other (leisure, shopping, etc.)</label><div class="inp"><span>RM</span><input type="number" id="other" data-k="other" min="0" step="10" inputmode="decimal"></div>
+      <label for="ptptn">Loan / PTPTN (Optional)</label><div class="inp"><span>RM</span><input type="number" id="ptptn" data-k="ptptn" min="0" step="10" inputmode="decimal"></div>
+      <p class="note" id="cfScenNote"></p>
+    </div>
+    <div class="card">
+      <h3>Summary</h3>
+      <div class="kpis">
+        <div class="kpi"><small>Net take-home</small><b id="cfNet">RM 0</b></div>
+        <div class="kpi"><small>Total monthly expenses</small><b id="cfExp">RM 0</b></div>
+        <div class="kpi"><small>Disposable income / savings</small><b id="cfDisp">RM 0</b></div>
+        <div class="kpi"><small>Savings rate</small><b id="cfRate">0%</b></div>
+      </div>
+      <div class="chartbox" style="margin-top:12px"><canvas id="chSpend"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 3 -->
+<section id="m3">
+  <h2>Module 3 · Emergency Fund &amp; Compound Savings Simulator <small>Build your safety net, then watch savings grow</small></h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>Part A · Emergency Fund Goal Tracker</h3>
+      <label for="buffer">Target buffer (months of Module 2 total expenses)</label>
+      <select id="buffer" data-k="buffer" class="sel"><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
+      <label for="savings">Current Emergency Savings (RM)</label>
+      <div class="inp"><span>RM</span><input type="number" id="savings" data-k="savings" min="0" step="100" inputmode="decimal"></div>
+      <p class="note">Synced with Module 4</p>
+      <div class="bar-bg"><div class="bar-fg" id="efBar"></div></div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="kpi"><small>Target Emergency Fund</small><b id="efTarget">RM 0</b></div>
+        <div class="kpi"><small>Remaining Gap</small><b id="efGap">RM 0</b></div>
+      </div>
+      <div class="big"><div>Months needed to reach goal</div><div class="v" id="efMonths" style="font-size:1.15rem;text-align:right">—</div></div>
+      <p class="note" id="efMsg"></p>
+    </div>
+    <div class="card">
+      <h3>Part B · Compound Savings Growth</h3>
+      <label class="chk"><input type="checkbox" data-t="saveAuto"> Use Module 2 disposable income</label>
+      <label for="saveAmt">Monthly savings amount: <b id="saveAmtLbl">RM 0</b></label>
+      <input type="range" id="saveAmt" data-k="saveAmt" min="0" max="5000" step="50">
+      <label for="years">Time horizon: <b id="yearsLbl">10 years</b></label>
+      <input type="range" id="years" data-k="years" min="5" max="20" step="1">
+      <label>Expected return — educational examples, not advice</label>
+      <div class="presets">
+        <button type="button" class="chip" data-preset="0.5">Bank Savings (0.5%)</button>
+        <button type="button" class="chip" data-preset="3.5">FD / Digital Bank (3.5%)</button>
+        <button type="button" class="chip" data-preset="6">ASB / ETF Investing (6.0%)</button>
+        <button type="button" class="chip" data-preset="custom">Custom</button>
+      </div>
+      <label for="retNum">Expected Annual Return (%): <b id="retLbl">3.5% p.a.</b></label>
+      <div class="inp"><span>%</span><input type="number" id="retNum" data-k="ret" min="0" max="15" step="0.1" inputmode="decimal"></div>
+      <input type="range" id="retRange" data-k="ret" min="0" max="15" step="0.1" style="margin-top:8px">
+      <div class="chartbox" style="margin-top:12px"><canvas id="chGrowth"></canvas></div>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px">
+    <div class="card"><div class="kpi"><small>Total Principal Contributed</small><b id="sumPrincipal">RM 0</b></div></div>
+    <div class="card"><div class="kpi"><small>Projected Value under Your Plan</small><b id="sumPlan">RM 0</b><small id="sumPlanSub"></small></div></div>
+    <div class="card"><div class="kpi"><small>Extra Gain vs. Standard Savings</small><b id="sumExtra">RM 0</b><small id="sumExtraSub"></small></div></div>
+  </div>
+  <p class="note">Return rates and presets are educational examples only, not guaranteed and not financial advice. Real returns vary and investments can lose value.</p>
+</section>
+
+<!-- MODULE 4 -->
+<section id="m4">
+  <h2>4 · Life Event Stress Test <small>Switch on events to see how your cash flow holds up</small></h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div class="card ev" id="evCar">
+      <div class="evhead"><h3>🚗 Buying a First Car</h3><label class="sw"><input type="checkbox" data-t="car" aria-label="Toggle car"><i></i></label></div>
+      <label>Monthly instalment</label><div class="inp"><span>RM</span><input type="number" data-k="carInst" min="0" step="10" inputmode="decimal"></div>
+      <label>Petrol</label><div class="inp"><span>RM</span><input type="number" data-k="carFuel" min="0" step="10" inputmode="decimal"></div>
+      <label>Insurance / maintenance</label><div class="inp"><span>RM</span><input type="number" data-k="carIns" min="0" step="10" inputmode="decimal"></div>
+    </div>
+    <div class="card ev" id="evMove">
+      <div class="evhead"><h3>🏠 Moving Out</h3><label class="sw"><input type="checkbox" data-t="move" aria-label="Toggle moving out"><i></i></label></div>
+      <label>New rent (replaces Rent/Housing above)</label><div class="inp"><span>RM</span><input type="number" data-k="moveRent" min="0" step="10" inputmode="decimal"></div>
+      <label>Utilities / extra living costs (added)</label><div class="inp"><span>RM</span><input type="number" data-k="moveUtil" min="0" step="10" inputmode="decimal"></div>
+    </div>
+    <div class="card ev" id="evJob">
+      <div class="evhead"><h3>⚠️ Unexpected Job Loss</h3><label class="sw"><input type="checkbox" data-t="job" aria-label="Toggle job loss"><i></i></label></div>
+      <label>Months unemployed</label><div class="inp"><span>mo</span><input type="number" data-k="jobMonths" min="0" step="1" inputmode="numeric"></div>
+      <label>Current emergency savings</label><div class="inp"><span>RM</span><input type="number" data-k="savings" min="0" step="100" inputmode="decimal"></div><p class="note">Synced with Module 3</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Before vs. After</h3>
+    <table class="cmp">
+      <thead><tr><th>Metric</th><th>Before</th><th>After</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+    <div class="verdict" id="jobVerdict" style="display:none"></div>
+    <p class="note">Green = healthy · Amber = tight · Red = shortfall. "Before" ignores car &amp; moving-out events. Cash runway = emergency savings ÷ total monthly expenses.</p>
+  </div>
+</section>
+
+<!-- BOTTOM -->
+<section>
+  <div class="card premium">
+    <h3>🔒 PayPath Pro — Phase 2 (Coming Soon)</h3>
+    <p class="note">Loan Amortization Planner (PTPTN &amp; Car Loan), Extra Repayment vs. Investing Comparison &amp; Personalised PDF Action Plan.</p>
+    <p class="note">Planned feature — not available yet.</p>
+  </div>
+  <div class="cta"><a class="btn btn-primary" id="feedbackBtn" target="_blank" rel="noopener">Give Feedback</a></div>
+</section>
+</main>
+<footer>PayPath is an educational estimation tool, not financial, tax, or investment advice.</footer>
+
+<script>
+/* =====================================================================
+   (1) CONFIG — update rates here. Each rate: verify from official source.
+   ===================================================================== */
+const CONFIG = {
+  feedbackUrl: "https://example.com/paypath-feedback", // Replace with your feedback form URL
+  epfEmployeeRate: 0.11,          // Employee EPF 11%  // Verify from official source
+  socsoRate: 0.005,               // SOCSO employee approx 0.5% of wages  // Verify from official source
+  socsoWageCeiling: 6000,         // SOCSO insured wage ceiling RM6,000  // Verify from official source
+  eisRate: 0.002,                 // EIS employee 0.2%  // Verify from official source
+  eisWageCeiling: 6000,           // EIS wage ceiling RM6,000  // Verify from official source
+  taxReliefIndividual: 9000,      // Individual relief RM9,000  // Verify from official source
+  taxReliefEpfMax: 4000,          // EPF relief cap RM4,000/yr  // Verify from official source
+  taxRebateLowIncome: 400,        // Rebate if chargeable income <= RM35,000 (single)  // Verify from official source
+  taxRebateIncomeLimit: 35000,    // Verify from official source
+  // Resident tax brackets (chargeable income upper limit, marginal rate)
+  taxBrackets: [                  // Verify from official source
+    { upTo: 5000,     rate: 0.00 },
+    { upTo: 20000,    rate: 0.01 },
+    { upTo: 35000,    rate: 0.03 },
+    { upTo: 50000,    rate: 0.06 },
+    { upTo: 70000,    rate: 0.11 },
+    { upTo: 100000,   rate: 0.19 },
+    { upTo: 400000,   rate: 0.25 },
+    { upTo: 600000,   rate: 0.26 },
+    { upTo: 2000000,  rate: 0.28 },
+    { upTo: Infinity, rate: 0.30 }
+  ],
+  baselineRate: 0.5,              // Benchmark: standard bank savings p.a.  // Verify from official source
+  returnPresets: [                // Educational examples only, not financial advice
+    { name: "Bank Savings",         rate: 0.5 },   // Verify from official source
+    { name: "FD / Digital Bank",    rate: 3.5 },   // Verify from official source
+    { name: "ASB / ETF Investing",  rate: 6.0 }    // Verify from official source
+  ],
+  healthySavingsRate: 20,         // % savings rate considered healthy (PayPath assumption)
+  healthyRunwayMonths: 6,         // months of runway considered healthy (PayPath assumption)
+  // Initial / Reset state: everything 0, all toggles off (selectors/sliders use their minimum sensible value)
+  defaults: {
+    salary: 0, food: 0, transport: 0, rent: 0, utilities: 0, other: 0, ptptn: 0,
+    buffer: 6, savings: 0, saveAuto: true, saveAmt: 0, years: 10, ret: 3.5,
+    carInst: 0, carFuel: 0, carIns: 0,
+    moveRent: 0, moveUtil: 0,
+    jobMonths: 0,
+    car: false, move: false, job: false
+  },
+  // Loaded by the "Load Sample: Fresh Grad (RM3,500)" button
+  sample: {
+    salary: 3500, food: 600, transport: 200, rent: 300, utilities: 150, other: 300, ptptn: 200,
+    buffer: 6, savings: 3000, saveAuto: true, saveAmt: 0, years: 10, ret: 3.5,
+    carInst: 550, carFuel: 200, carIns: 150,
+    moveRent: 650, moveUtil: 200,
+    jobMonths: 3,
+    car: false, move: false, job: false
+  }
+};
+
+/* =====================================================================
+   (2) PURE CALCULATION FUNCTIONS
+   ===================================================================== */
+function clean(v) { const n = parseFloat(v); return (isFinite(n) && n > 0) ? n : 0; }
+
+function fmt(n) {
+  n = Math.round(isFinite(n) ? n : 0);
+  return (n < 0 ? "-" : "") + "RM " + Math.abs(n).toLocaleString("en-US");
+}
+
+function calcAnnualTax(chargeable) {
+  let tax = 0, prev = 0;
+  for (const b of CONFIG.taxBrackets) {
+    if (chargeable > prev) tax += (Math.min(chargeable, b.upTo) - prev) * b.rate;
+    prev = b.upTo;
+    if (chargeable <= b.upTo) break;
+  }
+  return tax;
+}
+
+function calcSalary(gross) {
+  const epf = gross * CONFIG.epfEmployeeRate;
+  const socso = Math.min(gross, CONFIG.socsoWageCeiling) * CONFIG.socsoRate;
+  const eis = Math.min(gross, CONFIG.eisWageCeiling) * CONFIG.eisRate;
+  const annualEpfRelief = Math.min(epf * 12, CONFIG.taxReliefEpfMax);
+  const chargeable = Math.max(0, gross * 12 - CONFIG.taxReliefIndividual - annualEpfRelief);
+  let tax = calcAnnualTax(chargeable);
+  if (chargeable <= CONFIG.taxRebateIncomeLimit) tax = Math.max(0, tax - CONFIG.taxRebateLowIncome);
+  const pcb = tax / 12;
+  const deductions = epf + socso + eis + pcb;
+  return { gross, epf, socso, eis, pcb, deductions, net: Math.max(0, gross - deductions) };
+}
+
+// Future value series by year (monthly contributions at end of month, monthly compounding)
+function growthSeries(monthly, annualRatePct, years) {
+  const r = Math.pow(1 + annualRatePct / 100, 1 / 12) - 1;
+  const out = [0];
+  let bal = 0;
+  for (let m = 1; m <= years * 12; m++) {
+    bal = bal * (1 + r) + monthly;
+    if (m % 12 === 0) out.push(bal);
+  }
+  return out;
+}
+
+function calcExpenses(s) {
+  const items = [
+    { label: "Food", amt: s.food },
+    { label: "Transport", amt: s.transport },
+    { label: "Rent / Housing", amt: s.rent },
+    { label: "Utilities & Phone", amt: s.utilities },
+    { label: "Other", amt: s.other },
+    { label: "Loan / PTPTN", amt: s.ptptn }
+  ];
+  return { items };
+}
+
+// Apply stress-test events to the expense items
+function applyScenarios(items, s, useEvents) {
+  const out = items.map(i => ({ ...i }));
+  if (!useEvents) return out;
+  const find = l => out.find(i => i.label === l);
+  if (s.car) {
+    out.push({ label: "Car instalment", amt: s.carInst });
+    out.push({ label: "Petrol", amt: s.carFuel });
+    out.push({ label: "Car insurance/maint.", amt: s.carIns });
+  }
+  if (s.move) {
+    find("Rent / Housing").amt = s.moveRent;
+    out.push({ label: "Extra living costs", amt: s.moveUtil });
+  }
+  return out;
+}
+
+function summarise(net, items, savingsCash) {
+  const expenses = items.reduce((a, i) => a + i.amt, 0);
+  const disp = net - expenses;
+  const rate = net > 0 ? (disp / net) * 100 : (disp < 0 ? -100 : 0);
+  const runway = expenses > 0 ? savingsCash / expenses : Infinity;
+  return { expenses, disp, rate, runway };
+}
+
+function rateStatus(rate) { return rate < 0 ? "r" : (rate < CONFIG.healthySavingsRate ? "a" : "g"); }
+function runwayStatus(rw, months) {
+  if (rw === Infinity) return "g";
+  if (rw < months) return "r";
+  return rw < CONFIG.healthyRunwayMonths ? "a" : "g";
+}
+
+/* =====================================================================
+   (3) UI / CHART RENDERING
+   ===================================================================== */
+let state = { ...CONFIG.defaults };
+const $ = id => document.getElementById(id);
+const charts = {};
+const PALETTE = ["#4f46e5", "#7c3aed", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#14b8a6", "#8b5cf6", "#64748b"];
+
+function makeChart(id, cfg) {
+  if (typeof Chart === "undefined") return null;
+  return new Chart($(id), cfg);
+}
+
+function initCharts() {
+  const base = { responsive: true, maintainAspectRatio: false, animation: { duration: 250 } };
+  charts.salary = makeChart("chSalary", { type: "doughnut",
+    data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE }] },
+    options: { ...base, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => " " + c.label + ": " + fmt(c.parsed) } } } } });
+  charts.spend = makeChart("chSpend", { type: "doughnut",
+    data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE }] },
+    options: { ...base, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => " " + c.label + ": " + fmt(c.parsed) } } } } });
+  charts.growth = makeChart("chGrowth", { type: "line",
+    data: { labels: [], datasets: [ { label: "Your Plan", data: [], borderColor: "#4f46e5", backgroundColor: "#4f46e5", pointRadius: 2, tension: .2 }, { label: "Baseline", data: [], borderColor: "#94a3b8", backgroundColor: "#94a3b8", borderDash: [6, 5], pointRadius: 0, tension: .2 } ] },
+    options: { ...base, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => " " + c.dataset.label + ": " + fmt(c.parsed.y) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => "RM " + v.toLocaleString("en-US") } } } } });
+}
+
+function setChart(ch, labels, datasets) {
+  if (!ch) return;
+  if (labels) ch.data.labels = labels;
+  datasets.forEach((d, i) => { ch.data.datasets[i].data = d; });
+  ch.update();
+}
+
+function setChart2(ch, idx, data) { if (ch) ch.data.datasets[idx].data = data; }
+
+function row(l, v, cls) { return '<div class="row"><span>' + l + '</span><b class="' + (cls || "") + '">' + v + "</b></div>"; }
+
+function render() {
+  const s = state;
+
+  // Module 1
+  const sal = calcSalary(s.salary);
+  $("salRows").innerHTML =
+    row("Gross salary", fmt(sal.gross)) +
+    row("Employee EPF (" + (CONFIG.epfEmployeeRate * 100) + "%)", "- " + fmt(sal.epf)) +
+    row("SOCSO", "- " + fmt(sal.socso)) +
+    row("EIS", "- " + fmt(sal.eis)) +
+    row("Simplified monthly PCB (tax)", "- " + fmt(sal.pcb)) +
+    row("Total deductions", "- " + fmt(sal.deductions));
+  $("netOut").textContent = fmt(sal.net);
+  const sd = [["Net Salary", sal.net], ["EPF", sal.epf], ["SOCSO", sal.socso], ["EIS", sal.eis], ["PCB (Tax)", sal.pcb]];
+  const sdTotal = sd.reduce((a, x) => a + x[1], 0);
+  setChart(charts.salary, sd.map(x => x[0]), [sdTotal > 0 ? sd.map(x => x[1]) : [1, 0, 0, 0, 0]]);
+
+  // Module 2 (with events applied)
+  const ex = calcExpenses(s);
+  const baseItems = applyScenarios(ex.items, s, false);
+  const items = applyScenarios(ex.items, s, true);
+  const cur = summarise(sal.net, items, s.savings);
+  $("cfNet").textContent = fmt(sal.net);
+  $("cfExp").textContent = fmt(cur.expenses);
+  $("cfDisp").textContent = fmt(cur.disp);
+  $("cfDisp").className = cur.disp < 0 ? "neg" : "pos";
+  $("cfRate").textContent = cur.rate.toFixed(1) + "%";
+  $("cfRate").className = cur.rate < 0 ? "neg" : "pos";
+  const active = [s.car && "First Car", s.move && "Moving Out"].filter(Boolean);
+  $("cfScenNote").textContent = active.length ? "Includes stress-test events: " + active.join(" + ") + "." : "";
+  const wb = $("warnBanner");
+  if (cur.disp < 0) {
+    wb.textContent = "⚠️ Warning: your expenses (" + fmt(cur.expenses) + ") exceed your net salary (" + fmt(sal.net) + ") by " + fmt(-cur.disp) + " per month.";
+    wb.classList.add("show");
+  } else wb.classList.remove("show");
+  const shown = items.filter(i => i.amt > 0);
+  setChart(charts.spend, shown.length ? shown.map(i => i.label) : ["No expenses"], [shown.length ? shown.map(i => i.amt) : [1]]);
+
+  // Module 3 — Emergency Fund & Compound Savings (uses Module 2 figures)
+  const buf = s.buffer || 6;
+  const target = cur.expenses * buf;
+  const gap = Math.max(0, target - s.savings);
+  $("efTarget").textContent = fmt(target);
+  $("efGap").textContent = fmt(gap);
+  $("efBar").style.width = (target > 0 ? Math.min(100, s.savings / target * 100) : 0) + "%";
+  let efMsg = "", efMo = "—";
+  if (target <= 0) efMsg = "Enter your monthly expenses in Module 2 to calculate your target.";
+  else if (gap <= 0) { efMo = "Goal reached 🎉"; efMsg = "You already have " + buf + " months of expenses saved."; }
+  else if (cur.disp <= 0) { efMsg = "⚠️ Your disposable income is " + fmt(cur.disp) + " per month, so you can't build savings yet. Try trimming expenses in Module 2 or raising your income."; }
+  else { const mo = Math.ceil(gap / cur.disp); efMo = mo + " mo (" + (mo / 12).toFixed(1) + " yrs)"; efMsg = "Saving " + fmt(cur.disp) + "/month closes the " + fmt(gap) + " gap."; }
+  $("efMonths").textContent = efMo;
+  $("efMsg").textContent = efMsg;
+  $("efMsg").className = "note" + (cur.disp <= 0 && gap > 0 && target > 0 ? " neg" : "");
+
+  const monthly = s.saveAuto ? Math.max(0, cur.disp) : s.saveAmt;
+  $("saveAmt").value = monthly;
+  $("saveAmtLbl").textContent = fmt(monthly);
+  $("yearsLbl").textContent = s.years + " years";
+  const rate = Math.min(15, Math.max(0, s.ret));
+  const yrLabels = Array.from({ length: s.years + 1 }, (_, i) => "Yr " + i);
+  const principal = monthly * 12 * s.years;
+  const plan = growthSeries(monthly, rate, s.years);
+  const base = growthSeries(monthly, CONFIG.baselineRate, s.years);
+  const planFv = plan[plan.length - 1], baseFv = base[base.length - 1];
+  if (charts.growth) {
+    const g = charts.growth;
+    g.data.labels = yrLabels;
+    g.data.datasets[0].label = "Your Plan (" + rate + "% p.a.)";
+    g.data.datasets[1].label = "Baseline: Standard Savings (" + CONFIG.baselineRate + "% p.a.)";
+    g.data.datasets[0].data = plan;
+    g.data.datasets[1].data = base;
+    g.update();
+  }
+  $("retLbl").textContent = rate + "% p.a.";
+  document.querySelectorAll("[data-preset]").forEach(b => {
+    const pv = b.dataset.preset;
+    const isCustom = !CONFIG.returnPresets.some(p => p.rate === rate);
+    b.classList.toggle("active", pv === "custom" ? isCustom : parseFloat(pv) === rate);
+  });
+  $("sumPrincipal").textContent = fmt(principal);
+  $("sumPlan").textContent = fmt(planFv);
+  $("sumPlanSub").textContent = "Returns earned: " + fmt(planFv - principal);
+  const extra = planFv - baseFv;
+  $("sumExtra").textContent = (extra >= 0 ? "+" : "") + fmt(extra);
+  $("sumExtra").className = extra >= 0 ? "pos" : "neg";
+  $("sumExtraSub").textContent = "vs. " + fmt(baseFv) + " at " + CONFIG.baselineRate + "% p.a.";
+  // Module 4
+  const before = summarise(sal.net, baseItems, s.savings);
+  const jm = s.job ? s.jobMonths : 0;
+  const bR = before.runway, aR = cur.runway;
+  const rwTxt = r => r === Infinity ? "—" : r.toFixed(1) + " mo";
+  const pill = (cls, t) => '<span class="pill ' + cls + '">' + t + "</span>";
+  $("cmpBody").innerHTML =
+    "<tr><td>Monthly disposable income</td><td>" + pill(before.disp < 0 ? "r" : rateStatus(before.rate), fmt(before.disp)) + "</td><td>" + pill(cur.disp < 0 ? "r" : rateStatus(cur.rate), fmt(cur.disp)) + "</td></tr>" +
+    "<tr><td>Savings rate</td><td>" + pill(rateStatus(before.rate), before.rate.toFixed(1) + "%") + "</td><td>" + pill(rateStatus(cur.rate), cur.rate.toFixed(1) + "%") + "</td></tr>" +
+    "<tr><td>Cash runway</td><td>" + pill(runwayStatus(bR, s.jobMonths), rwTxt(bR)) + "</td><td>" + pill(runwayStatus(aR, s.jobMonths), rwTxt(aR)) + "</td></tr>";
+  const v = $("jobVerdict");
+  if (s.job) {
+    const need = cur.expenses * s.jobMonths;
+    v.style.display = "block";
+    if (aR >= s.jobMonths) {
+      v.className = "verdict g";
+      v.textContent = "✅ Your " + fmt(s.savings) + " covers " + s.jobMonths + " months of unemployment (needs " + fmt(need) + "), with " + (aR === Infinity ? "plenty" : (aR - s.jobMonths).toFixed(1) + " months") + " to spare.";
+    } else {
+      v.className = "verdict r";
+      v.textContent = "❌ Shortfall: " + s.jobMonths + " months needs " + fmt(need) + " but you have " + fmt(s.savings) + " (short by " + fmt(need - s.savings) + "). Savings last only " + rwTxt(aR) + ".";
+    }
+  } else v.style.display = "none";
+  ["car", "move", "job"].forEach(k => $("ev" + k[0].toUpperCase() + k.slice(1)).classList.toggle("on", !!s[k]));
+}
+
+function writeInputs() {
+  document.querySelectorAll("[data-k]").forEach(el => { el.value = state[el.dataset.k]; });
+  document.querySelectorAll("[data-t]").forEach(el => { el.checked = !!state[el.dataset.t]; });
+}
+
+function bind() {
+  document.querySelectorAll("[data-k]").forEach(el => {
+    el.addEventListener("input", () => {
+      const k = el.dataset.k;
+      state[k] = clean(el.value);
+      if (k === "ret") state.ret = Math.min(15, state.ret);
+      if (k === "saveAmt") { state.saveAuto = false; document.querySelector('[data-t="saveAuto"]').checked = false; }
+      // two-way sync: any other field bound to the same key (e.g. emergency savings in Module 3 & 4)
+      document.querySelectorAll('[data-k="' + k + '"]').forEach(o => { if (o !== el && (o.type === "number" || o.type === "range")) o.value = el.value; });
+      render();
+    });
+    el.addEventListener("blur", () => { if (el.type === "number") el.value = state[el.dataset.k]; });
+  });
+  document.querySelectorAll("[data-t]").forEach(el => {
+    el.addEventListener("change", () => {
+      if (el.dataset.t === "saveAuto" && !el.checked) state.saveAmt = Math.round(parseFloat($("saveAmt").value) || 0);
+      state[el.dataset.t] = el.checked; render();
+    });
+  });
+  $("btnSample").addEventListener("click", () => { state = { ...CONFIG.sample }; writeInputs(); render(); });
+  $("btnReset").addEventListener("click", () => { state = { ...CONFIG.defaults }; writeInputs(); render(); window.scrollTo({ top: 0 }); });
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.preset === "custom") { $("retNum").focus(); return; }
+    state.ret = parseFloat(b.dataset.preset); writeInputs(); render();
+  }));
+  $("feedbackBtn").href = CONFIG.feedbackUrl;
+}
+
+initCharts();
+bind();
+writeInputs();
+render();
+</script>
 </body>
 </html>
