@@ -15,18 +15,19 @@ header.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px so
 .bar{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .logo{font-weight:800;font-size:1.3rem;color:var(--brand);margin-right:auto}
 .logo span{color:var(--brand2)}
-nav{display:flex;gap:6px;overflow-x:auto;width:100%;order:3;padding-bottom:2px;scrollbar-width:none}
-nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:.82rem;font-weight:600;padding:6px 11px;border-radius:99px;background:#f1f3f9}
+nav{display:flex;flex-wrap:wrap;gap:5px;width:100%;order:3}
+nav a{flex:1 1 auto;text-align:center}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:.82rem;font-weight:600;padding:6px 9px;border-radius:99px;background:#f1f3f9}
 nav a:hover{background:#e5e8f6;color:var(--brand)}
 button,.btn{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:.82rem;text-decoration:none;display:inline-block}
 .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
 .btn-ghost{background:#eef0f7;color:var(--ink)}
-@media(min-width:900px){nav{width:auto;order:0}.bar{flex-wrap:nowrap}.logo{margin-right:0}.spacer{flex:1}}
+@media(min-width:900px){nav{width:auto;order:0;flex-wrap:nowrap}nav a{flex:none;padding:6px 11px}.bar{flex-wrap:nowrap}.logo{margin-right:0}.spacer{flex:1}}
 .hero{max-width:1100px;margin:0 auto;padding:26px 14px 6px}
 .hero h1{margin:0 0 6px;font-size:clamp(1.3rem,4.5vw,2rem);line-height:1.2}
 .hero p{margin:0;color:var(--mute)}
 main{max-width:1100px;margin:0 auto;padding:10px 14px 30px}
-section{scroll-margin-top:120px;margin-top:22px}
+section{scroll-margin-top:170px;margin-top:22px}
 section>h2{font-size:1.25rem;margin:0 0 10px}
 section>h2 small{font-weight:500;color:var(--mute);font-size:.8rem;display:block}
 .grid{display:grid;gap:14px;grid-template-columns:1fr}
@@ -75,9 +76,11 @@ table.cmp th{font-size:.75rem;color:var(--mute)}
 .bar-bg{height:10px;background:#e8ebf5;border-radius:99px;overflow:hidden;margin-top:10px}
 .bar-fg{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .25s}
 .chk{display:flex;gap:8px;align-items:center;margin-top:0}
+.hint{margin:-4px 0 12px;color:var(--mute);font-size:.88rem}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#e0e3f5;color:var(--brand);font-size:.68rem;font-weight:800;cursor:help;margin-left:4px;vertical-align:middle;font-style:normal;text-transform:none}
+#tipBox{position:fixed;display:none;z-index:100;max-width:260px;background:#1c2333;color:#fff;padding:8px 10px;border-radius:8px;font-size:.78rem;font-weight:500;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .verdict{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:600;font-size:.9rem}
 .premium{opacity:.55;filter:grayscale(1);border-style:dashed;text-align:center;padding:26px 16px}
-.cta{display:flex;justify-content:center;margin-top:18px}
 footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);font-size:.8rem;text-align:center}
 </style>
 </head>
@@ -102,6 +105,7 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
 <!-- MODULE 1 -->
 <section id="m1">
   <h2>1 · Salary Calculator <small>From gross pay to take-home pay</small></h2>
+  <p class="hint">How to use: Enter your expected monthly gross salary before deductions, e.g., RM 3,500.</p>
   <div class="grid two">
     <div class="card">
       <h3>Your salary</h3>
@@ -121,6 +125,7 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
 <!-- MODULE 2 -->
 <section id="m2">
   <h2>2 · Monthly Cash Flow Planner <small>Where does your take-home pay go?</small></h2>
+  <p class="hint">How to use: Enter your monthly living costs to see how much you can save each month, e.g., Food RM 600.</p>
   <div class="banner" id="warnBanner"></div>
   <div class="grid two">
     <div class="card">
@@ -138,7 +143,7 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
       <div class="kpis">
         <div class="kpi"><small>Net take-home</small><b id="cfNet">RM 0</b></div>
         <div class="kpi"><small>Total monthly expenses</small><b id="cfExp">RM 0</b></div>
-        <div class="kpi"><small>Disposable income / savings</small><b id="cfDisp">RM 0</b></div>
+        <div class="kpi"><small>Disposable income / savings<span class="tip" tabindex="0" data-term="Disposable Income">?</span></small><b id="cfDisp">RM 0</b></div>
         <div class="kpi"><small>Savings rate</small><b id="cfRate">0%</b></div>
       </div>
       <div class="chartbox" style="margin-top:12px"><canvas id="chSpend"></canvas></div>
@@ -149,6 +154,7 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
 <!-- MODULE 3 -->
 <section id="m3">
   <h2>Module 3 · Emergency Fund &amp; Compound Savings Simulator <small>Build your safety net, then watch savings grow</small></h2>
+  <p class="hint">How to use: Set your 3–12 month safety net target and compare how your monthly savings grow over time, e.g., 6 months.</p>
   <div class="grid two">
     <div class="card">
       <h3>Part A · Emergency Fund Goal Tracker</h3>
@@ -179,7 +185,7 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
         <button type="button" class="chip" data-preset="6">ASB / ETF Investing (6.0%)</button>
         <button type="button" class="chip" data-preset="custom">Custom</button>
       </div>
-      <label for="retNum">Expected Annual Return (%): <b id="retLbl">3.5% p.a.</b></label>
+      <label for="retNum">Expected Annual Return (% p.a.)<span class="tip" tabindex="0" data-term="p.a.">?</span>: <b id="retLbl">3.5% p.a.</b></label>
       <div class="inp"><span>%</span><input type="number" id="retNum" data-k="ret" min="0" max="15" step="0.1" inputmode="decimal"></div>
       <input type="range" id="retRange" data-k="ret" min="0" max="15" step="0.1" style="margin-top:8px">
       <div class="chartbox" style="margin-top:12px"><canvas id="chGrowth"></canvas></div>
@@ -196,6 +202,8 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
 <!-- MODULE 4 -->
 <section id="m4">
   <h2>4 · Life Event Stress Test <small>Switch on events to see how your cash flow holds up</small></h2>
+  <p class="hint">How to use: Turn on a life event or enter a cost to see how it affects your monthly cash flow and emergency buffer, e.g., car instalment RM 550.</p>
+  <p class="note" style="margin:-6px 0 12px">Switch ON any event (or type an amount) to test its impact.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
     <div class="card ev" id="evCar">
       <div class="evhead"><h3>🚗 Buying a First Car</h3><label class="sw"><input type="checkbox" data-t="car" aria-label="Toggle car"><i></i></label></div>
@@ -228,11 +236,10 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
 <!-- BOTTOM -->
 <section>
   <div class="card premium">
-    <h3>🔒 PayPath Pro — Phase 2 (Coming Soon)</h3>
+    <h3>🔒 PayPath Plus (RM 9.90 one-time) — Phase 2 (Coming Soon)</h3>
     <p class="note">Loan Amortization Planner (PTPTN &amp; Car Loan), Extra Repayment vs. Investing Comparison &amp; Personalised PDF Action Plan.</p>
     <p class="note">Planned feature — not available yet.</p>
   </div>
-  <div class="cta"><a class="btn btn-primary" id="feedbackBtn" target="_blank" rel="noopener">Give Feedback</a></div>
 </section>
 </main>
 <footer>PayPath is an educational estimation tool, not financial, tax, or investment advice.</footer>
@@ -242,7 +249,6 @@ footer{max-width:1100px;margin:0 auto;padding:10px 14px 40px;color:var(--mute);f
    (1) CONFIG — update rates here. Each rate: verify from official source.
    ===================================================================== */
 const CONFIG = {
-  feedbackUrl: "https://example.com/paypath-feedback", // Replace with your feedback form URL
   epfEmployeeRate: 0.11,          // Employee EPF 11%  // Verify from official source
   socsoRate: 0.005,               // SOCSO employee approx 0.5% of wages  // Verify from official source
   socsoWageCeiling: 6000,         // SOCSO insured wage ceiling RM6,000  // Verify from official source
@@ -314,16 +320,18 @@ function calcAnnualTax(chargeable) {
 }
 
 function calcSalary(gross) {
-  const epf = gross * CONFIG.epfEmployeeRate;
-  const socso = Math.min(gross, CONFIG.socsoWageCeiling) * CONFIG.socsoRate;
-  const eis = Math.min(gross, CONFIG.eisWageCeiling) * CONFIG.eisRate;
-  const annualEpfRelief = Math.min(epf * 12, CONFIG.taxReliefEpfMax);
+  gross = Math.round(gross);
+  const epfExact = gross * CONFIG.epfEmployeeRate;
+  const epf = Math.round(epfExact);
+  const socso = Math.round(Math.min(gross, CONFIG.socsoWageCeiling) * CONFIG.socsoRate);
+  const eis = Math.round(Math.min(gross, CONFIG.eisWageCeiling) * CONFIG.eisRate);
+  const annualEpfRelief = Math.min(epfExact * 12, CONFIG.taxReliefEpfMax);
   const chargeable = Math.max(0, gross * 12 - CONFIG.taxReliefIndividual - annualEpfRelief);
   let tax = calcAnnualTax(chargeable);
   if (chargeable <= CONFIG.taxRebateIncomeLimit) tax = Math.max(0, tax - CONFIG.taxRebateLowIncome);
-  const pcb = tax / 12;
+  const pcb = Math.round(tax / 12);
   const deductions = epf + socso + eis + pcb;
-  return { gross, epf, socso, eis, pcb, deductions, net: Math.max(0, gross - deductions) };
+  return { gross, epf, socso, eis, pcb, deductions, net: gross - deductions };
 }
 
 // Future value series by year (monthly contributions at end of month, monthly compounding)
@@ -419,6 +427,45 @@ function setChart(ch, labels, datasets) {
 
 function setChart2(ch, idx, data) { if (ch) ch.data.datasets[idx].data = data; }
 
+const TIPS = {
+  "EPF": "Employees' Provident Fund: your retirement savings. 11% of your salary goes in each month, and it is still your money.",
+  "SOCSO": "Social Security Organisation: insurance that pays you if you are injured at work or cannot work.",
+  "EIS": "Employment Insurance System: a small contribution that gives temporary income support if you lose your job.",
+  "PCB": "Monthly Tax Deduction (Potongan Cukai Bulanan): income tax your employer deducts each month and sends to LHDN. Many fresh grads pay little or RM 0.",
+  "Disposable Income": "Money left after paying all your monthly expenses. This is what you can save.",
+  "Cash Runway": "How many months your emergency savings can cover your expenses if you have no income.",
+  "p.a.": "Per annum = per year. 3.5% p.a. means 3.5% growth over one year."
+};
+function tip(term) { return '<span class="tip" tabindex="0" data-term="' + term + '">?</span>'; }
+
+function initTips() {
+  const box = document.createElement("div");
+  box.id = "tipBox"; document.body.appendChild(box);
+  const canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  let cur = null;
+  const show = el => {
+    box.textContent = TIPS[el.dataset.term] || ""; box.style.display = "block";
+    const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + "px";
+    let top = r.bottom + 8; if (top + h > window.innerHeight - 8) top = r.top - h - 8;
+    box.style.top = Math.max(8, top) + "px"; cur = el;
+  };
+  const hide = () => { box.style.display = "none"; cur = null; };
+  if (canHover) {
+    document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest(".tip"); if (t) show(t); });
+    document.addEventListener("mouseout", e => { if (e.target.closest && e.target.closest(".tip")) hide(); });
+  }
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest(".tip");
+    if (t) { e.preventDefault(); (cur === t && !canHover) ? hide() : show(t); } else hide();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") hide();
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("tip")) show(e.target);
+  });
+  window.addEventListener("scroll", hide, { passive: true });
+}
+
 function row(l, v, cls) { return '<div class="row"><span>' + l + '</span><b class="' + (cls || "") + '">' + v + "</b></div>"; }
 
 function render() {
@@ -428,10 +475,10 @@ function render() {
   const sal = calcSalary(s.salary);
   $("salRows").innerHTML =
     row("Gross salary", fmt(sal.gross)) +
-    row("Employee EPF (" + (CONFIG.epfEmployeeRate * 100) + "%)", "- " + fmt(sal.epf)) +
-    row("SOCSO", "- " + fmt(sal.socso)) +
-    row("EIS", "- " + fmt(sal.eis)) +
-    row("Simplified monthly PCB (tax)", "- " + fmt(sal.pcb)) +
+    row("Employee EPF (" + (CONFIG.epfEmployeeRate * 100) + "%)" + tip("EPF"), "- " + fmt(sal.epf)) +
+    row("SOCSO" + tip("SOCSO"), "- " + fmt(sal.socso)) +
+    row("EIS" + tip("EIS"), "- " + fmt(sal.eis)) +
+    row("Simplified monthly PCB (tax)" + tip("PCB"), "- " + fmt(sal.pcb)) +
     row("Total deductions", "- " + fmt(sal.deductions));
   $("netOut").textContent = fmt(sal.net);
   const sd = [["Net Salary", sal.net], ["EPF", sal.epf], ["SOCSO", sal.socso], ["EIS", sal.eis], ["PCB (Tax)", sal.pcb]];
@@ -514,9 +561,9 @@ function render() {
   const rwTxt = r => r === Infinity ? "—" : r.toFixed(1) + " mo";
   const pill = (cls, t) => '<span class="pill ' + cls + '">' + t + "</span>";
   $("cmpBody").innerHTML =
-    "<tr><td>Monthly disposable income</td><td>" + pill(before.disp < 0 ? "r" : rateStatus(before.rate), fmt(before.disp)) + "</td><td>" + pill(cur.disp < 0 ? "r" : rateStatus(cur.rate), fmt(cur.disp)) + "</td></tr>" +
+    "<tr><td>Monthly disposable income" + tip("Disposable Income") + "</td><td>" + pill(before.disp < 0 ? "r" : rateStatus(before.rate), fmt(before.disp)) + "</td><td>" + pill(cur.disp < 0 ? "r" : rateStatus(cur.rate), fmt(cur.disp)) + "</td></tr>" +
     "<tr><td>Savings rate</td><td>" + pill(rateStatus(before.rate), before.rate.toFixed(1) + "%") + "</td><td>" + pill(rateStatus(cur.rate), cur.rate.toFixed(1) + "%") + "</td></tr>" +
-    "<tr><td>Cash runway</td><td>" + pill(runwayStatus(bR, s.jobMonths), rwTxt(bR)) + "</td><td>" + pill(runwayStatus(aR, s.jobMonths), rwTxt(aR)) + "</td></tr>";
+    "<tr><td>Cash runway" + tip("Cash Runway") + "</td><td>" + pill(runwayStatus(bR, s.jobMonths), rwTxt(bR)) + "</td><td>" + pill(runwayStatus(aR, s.jobMonths), rwTxt(aR)) + "</td></tr>";
   const v = $("jobVerdict");
   if (s.job) {
     const need = cur.expenses * s.jobMonths;
@@ -543,6 +590,9 @@ function bind() {
       const k = el.dataset.k;
       state[k] = clean(el.value);
       if (k === "ret") state.ret = Math.min(15, state.ret);
+      // Module 4: typing an amount > 0 auto-switches that event ON
+      const evCard = el.closest(".ev");
+      if (evCard && state[k] > 0) { const sw = evCard.querySelector("[data-t]"); if (sw && !sw.checked) { sw.checked = true; state[sw.dataset.t] = true; } }
       if (k === "saveAmt") { state.saveAuto = false; document.querySelector('[data-t="saveAuto"]').checked = false; }
       // two-way sync: any other field bound to the same key (e.g. emergency savings in Module 3 & 4)
       document.querySelectorAll('[data-k="' + k + '"]').forEach(o => { if (o !== el && (o.type === "number" || o.type === "range")) o.value = el.value; });
@@ -562,10 +612,10 @@ function bind() {
     if (b.dataset.preset === "custom") { $("retNum").focus(); return; }
     state.ret = parseFloat(b.dataset.preset); writeInputs(); render();
   }));
-  $("feedbackBtn").href = CONFIG.feedbackUrl;
 }
 
 initCharts();
+initTips();
 bind();
 writeInputs();
 render();
